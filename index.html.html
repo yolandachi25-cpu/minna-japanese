@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語 第1〜4冊（全50課）｜互動式日文學習手札</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"Noto Sans JP"', 'Inter', 'sans-serif'],
+                        jp: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        morandi: {
+                            bg: '#F7F7F5',        // 暖灰米白背景 (無印風底色)
+                            card: '#FFFFFF',      // 純白卡片
+                            surface: '#EFECE8',   // 柔和亞麻灰
+                            blue: '#5B7083',      // 霧霾藍 (主色)
+                            blueDark: '#465868',  // 深霧霾藍
+                            blueLight: '#EBF0F4', // 淺霧霾藍底
+                            sage: '#6E857B',      // 鼠尾草綠 (輔助色/成功)
+                            sageDark: '#556960',  // 深鼠尾草綠
+                            sageLight: '#EBF1EE', // 淺鼠尾草綠底
+                            mauve: '#8E8CA3',     // 灰紫調 (強調/重點標記)
+                            mauveLight: '#F1F0F5',// 淺灰紫底
+                            sand: '#E2E4E1',      // 細緻冷灰邊框
+                            borderDark: '#C8CBC6',
+                            clay: '#C27D76',      // 莫蘭迪陶紅 (錯誤提示)
+                            clayLight: '#F8ECEB', // 淺陶紅底
+                            text: '#363A3D',      // 炭灰主文字
+                            muted: '#757B80',     // 霧灰次要文字
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F7F7F5;
+            color: #363A3D;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 振假名 (Furigana) 排版微調與切換控制 */
+        ruby {
+            ruby-align: center;
+            margin: 0 1px;
+        }
+        rt {
+            font-size: 0.6em;
+            color: #5B7083;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+        body.hide-furigana rt {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* 3D 翻轉卡片特效 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* 語音播放波動動畫 */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.75; }
+            70% { transform: scale(1.18); opacity: 0; }
+            100% { transform: scale(1.18); opacity: 0; }
+        }
+        .speaking-btn {
+            position: relative;
+            background-color: #5B7083 !important;
+            color: #FFFFFF !important;
+        }
+        .speaking-btn::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            border: 2px solid #5B7083;
+            animation: pulse-ring 1.2s infinite;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F7F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D2D5D0;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-morandi-blueLight selection:text-morandi-blueDark">
+
+    <!-- 頂部導覽與全域範圍控制列 -->
+    <header class="sticky top-0 z-40 bg-morandi-bg/95 backdrop-blur-md border-b border-morandi-sand">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-3.5 pb-2.5 space-y-3">
+            <!-- 第一排：品牌標題 ＆ 振假名/語速全域按鈕 -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-morandi-blue text-white flex items-center justify-center font-jp font-bold text-lg shadow-xs">
+                        あ
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-morandi-text flex items-center gap-2">
+                            みんなの日本語
+                            <span id="header-scope-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-morandi-sageLight text-morandi-sageDark">
+                                第1〜4冊（全50課）
+                            </span>
+                        </h1>
+                        <p class="text-xs text-morandi-muted hidden sm:block">全冊任意範圍文法速查・翻卡訓練・隨堂測驗</p>
+                    </div>
+                </div>
+
+                <!-- 全域工具列 -->
+                <div class="flex items-center gap-2">
+                    <button id="speed-toggle-btn" onclick="toggleSpeechRate()" title="切換日文朗讀語速"
+                        class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-morandi-sand text-morandi-text hover:bg-morandi-surface transition flex items-center gap-1.5">
+                        <span>⚡</span>
+                        <span id="speed-label">語速：正常</span>
+                    </button>
+
+                    <button id="furigana-toggle-btn" onclick="toggleFurigana()"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-morandi-blue text-white hover:bg-morandi-blueDark transition flex items-center gap-1.5 shadow-2xs">
+                        <span>👁️</span>
+                        <span id="furigana-label">振假名：顯示</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 第二排：冊別快速篩選 ＋ 自訂起訖課數下拉選單 -->
+            <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-morandi-sand flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                <!-- 冊別快速標籤 -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
+                    <span class="text-[11px] font-semibold text-morandi-muted shrink-0 mr-1">快速選冊：</span>
+                    <button onclick="setBookPreset(1, 50, 'all')" id="preset-all"
+                        class="preset-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-morandi-blue text-white transition">
+                        全部 (1-50課)
+                    </button>
+                    <button onclick="setBookPreset(1, 13, 'b1')" id="preset-b1"
+                        class="preset-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-morandi-bg text-morandi-text hover:bg-morandi-surface transition">
+                        第1冊 (1-13)
+                    </button>
+                    <button onclick="setBookPreset(14, 25, 'b2')" id="preset-b2"
+                        class="preset-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-morandi-bg text-morandi-text hover:bg-morandi-surface transition">
+                        第2冊 (14-25)
+                    </button>
+                    <button onclick="setBookPreset(26, 38, 'b3')" id="preset-b3"
+                        class="preset-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-morandi-bg text-morandi-text hover:bg-morandi-surface transition">
+                        第3冊 (26-38)
+                    </button>
+                    <button onclick="setBookPreset(39, 50, 'b4')" id="preset-b4"
+                        class="preset-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-morandi-bg text-morandi-text hover:bg-morandi-surface transition">
+                        第4冊 (39-50)
+                    </button>
+                </div>
+
+                <!-- 自訂課數起訖下拉選單 -->
+                <div class="flex items-center gap-2 shrink-0 border-t lg:border-t-0 pt-2 lg:pt-0 border-morandi-sand/60">
+                    <span class="text-xs font-medium text-morandi-muted">自訂範圍：</span>
+                    <select id="start-lesson-select" onchange="onCustomRangeChange()"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium bg-morandi-bg border border-morandi-sand text-morandi-text focus:outline-none focus:border-morandi-blue">
+                        <!-- JS 動態填入第1課~第50課 -->
+                    </select>
+                    <span class="text-xs text-morandi-muted">到</span>
+                    <select id="end-lesson-select" onchange="onCustomRangeChange()"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium bg-morandi-bg border border-morandi-sand text-morandi-text focus:outline-none focus:border-morandi-blue">
+                        <!-- JS 動態填入第1課~第50課 -->
+                    </select>
+                    <span id="selected-count-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-morandi-mauveLight text-morandi-mauve">
+                        共 50 課
+                    </span>
+                </div>
+            </div>
+
+            <!-- 第三排：三大互動模式分頁籤 -->
+            <nav class="grid grid-cols-3 gap-2 bg-morandi-surface/90 p-1 rounded-2xl">
+                <button onclick="switchTab('explorer')" id="tab-explorer"
+                    class="tab-btn py-2 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1.5 bg-white text-morandi-blueDark shadow-2xs">
+                    <span>📖</span>
+                    <span>文法與例句總覽</span>
+                </button>
+                <button onclick="switchTab('flashcards')" id="tab-flashcards"
+                    class="tab-btn py-2 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1.5 text-morandi-muted hover:text-morandi-text">
+                    <span>🗂️</span>
+                    <span>互動翻卡訓練</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz"
+                    class="tab-btn py-2 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-1.5 text-morandi-muted hover:text-morandi-text">
+                    <span>✍️</span>
+                    <span>範圍隨堂測驗</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 系統提示訊息條 (Toast Notification) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-morandi-text text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm flex items-center gap-2">
+            <span id="toast-icon">🔊</span>
+            <span id="toast-msg">正在朗讀日文發音...</span>
+        </div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-7">
+
+        <!-- ============================================================== -->
+        <!-- 模式一：課次文法與例句總覽 (Grammar & Sentence Explorer)         -->
+        <!-- ============================================================== -->
+        <section id="section-explorer" class="space-y-5">
+            <!-- 搜尋與篩選控制列 -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-morandi-sand flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="relative flex-1">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-morandi-muted text-sm">🔍</span>
+                    <input type="text" id="grammar-search-input" oninput="renderExplorer()"
+                        placeholder="搜尋文法句型、日文關鍵字或中文意思（例如：て形、可能形、授受、敬語、ひとつ）..."
+                        class="w-full pl-9 pr-4 py-2 rounded-xl text-xs sm:text-sm bg-morandi-bg border border-morandi-sand focus:outline-none focus:border-morandi-blue text-morandi-text">
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="toggleStarredFilter()" id="star-filter-btn"
+                        class="px-3.5 py-2 rounded-xl text-xs font-medium bg-morandi-bg border border-morandi-sand text-morandi-text hover:bg-morandi-surface transition flex items-center gap-1.5">
+                        <span>⭐</span>
+                        <span>只看重點星號 (<span id="starred-count-badge">0</span>)</span>
+                    </button>
+                    <button onclick="toggleAllLessonsExpand()" id="expand-all-btn"
+                        class="px-3.5 py-2 rounded-xl text-xs font-medium bg-morandi-blueLight text-morandi-blueDark hover:bg-morandi-blue hover:text-white transition">
+                        全部展開 / 收合
+                    </button>
+                </div>
+            </div>
+
+            <!-- 課次卡片容器 -->
+            <div id="explorer-list" class="space-y-3.5">
+                <!-- 由 JavaScript 動態渲染範圍內的課次 -->
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 模式二：互動翻卡記憶訓練 (Interactive Flashcards)                -->
+        <!-- ============================================================== -->
+        <section id="section-flashcards" class="hidden space-y-6">
+            <!-- 翻卡控制列 -->
+            <div class="bg-white rounded-3xl p-5 border border-morandi-sand flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="fc-scope-label" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-morandi-blueLight text-morandi-blueDark">範圍：第1〜50課</span>
+                        <span id="fc-counter-text" class="text-xs font-bold text-morandi-muted">卡片 1 / 50</span>
+                    </div>
+                    <h2 class="text-base sm:text-lg font-bold text-morandi-text mt-1">句型與例句翻卡記憶訓練</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleUnmasteredOnly()" id="fc-unmastered-btn"
+                        class="px-3 py-1.5 rounded-xl text-xs font-medium bg-morandi-bg border border-morandi-sand text-morandi-text hover:bg-morandi-surface transition">
+                        📌 只練需複習卡片 (<span id="fc-review-count">0</span>)
+                    </button>
+                    <button onclick="shuffleFlashcards()"
+                        class="px-3 py-1.5 rounded-xl text-xs font-medium bg-morandi-sageLight text-morandi-sageDark hover:bg-morandi-sage hover:text-white transition">
+                        🔀 隨機洗牌
+                    </button>
+                </div>
+            </div>
+
+            <!-- 單張大型互動翻翻卡 -->
+            <div id="fc-stage" class="max-w-2xl mx-auto">
+                <!-- 由 JS 動態渲染當前卡片 -->
+            </div>
+
+            <!-- 翻卡底部導覽與熟練度按鈕 -->
+            <div id="fc-controls" class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+                    <button onclick="prevFlashcard()"
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-morandi-sand text-morandi-text hover:bg-morandi-surface transition">
+                        ← 上一張
+                    </button>
+                    <button onclick="flipCurrentFlashcard()"
+                        class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-morandi-blue text-white hover:bg-morandi-blueDark transition shadow-2xs">
+                        🔄 翻轉卡片 (空白鍵)
+                    </button>
+                    <button onclick="nextFlashcard()"
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-morandi-sand text-morandi-text hover:bg-morandi-surface transition">
+                        下一張 →
+                    </button>
+                </div>
+
+                <button id="fc-master-toggle-btn" onclick="toggleCurrentCardMastery()"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-morandi-mauveLight text-morandi-mauve hover:opacity-90 transition">
+                    📌 標記為需再複習
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 模式三：客製化範圍隨堂測驗 (Custom Scope Quiz)                   -->
+        <!-- ============================================================== -->
+        <section id="section-quiz" class="hidden space-y-6">
+            <!-- 測驗設定與進度條 -->
+            <div class="bg-white rounded-3xl p-5 border border-morandi-sand flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="quiz-scope-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-morandi-sageLight text-morandi-sageDark">範圍：第1〜50課</span>
+                        <span id="quiz-progress-text" class="text-xs font-medium text-morandi-muted">第 1 / 10 題</span>
+                    </div>
+                    <h2 class="text-base sm:text-lg font-bold text-morandi-text mt-1">客製化範圍隨堂測驗</h2>
+                </div>
+
+                <!-- 題數選擇 ＋ 進度條 -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-1.5 bg-morandi-bg p-1 rounded-xl border border-morandi-sand">
+                        <span class="text-[11px] text-morandi-muted pl-2">題數：</span>
+                        <button onclick="changeQuizLength(5)" id="qlen-5" class="qlen-btn px-2.5 py-1 rounded-lg text-xs font-medium text-morandi-muted hover:text-morandi-text">5題</button>
+                        <button onclick="changeQuizLength(10)" id="qlen-10" class="qlen-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-morandi-blueDark shadow-2xs">10題</button>
+                        <button onclick="changeQuizLength(15)" id="qlen-15" class="qlen-btn px-2.5 py-1 rounded-lg text-xs font-medium text-morandi-muted hover:text-morandi-text">15題</button>
+                    </div>
+
+                    <div class="w-32 sm:w-40">
+                        <div class="flex justify-between text-[11px] text-morandi-muted mb-1">
+                            <span>作答進度</span>
+                            <span id="quiz-percent">10%</span>
+                        </div>
+                        <div class="w-full h-2 bg-morandi-surface rounded-full overflow-hidden">
+                            <div id="quiz-progress-bar" class="h-full bg-morandi-blue rounded-full transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 單題作答卡片 -->
+            <div id="quiz-active-box" class="bg-white rounded-3xl p-6 sm:p-8 border border-morandi-sand">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span id="q-category" class="text-xs font-medium px-3 py-1 rounded-xl bg-morandi-bg text-morandi-muted border border-morandi-sand">
+                        第1課・基礎句型
+                    </span>
+                    <button id="q-audio-btn" onclick="speakQuizSentence()"
+                        class="px-3 py-1.5 rounded-xl text-xs font-medium bg-morandi-blueLight text-morandi-blueDark hover:bg-morandi-blue hover:text-white transition flex items-center gap-1.5">
+                        <span>🔊 朗讀題目句子</span>
+                    </button>
+                </div>
+
+                <!-- 題目日文句 -->
+                <div id="q-question" class="text-xl sm:text-2xl font-jp font-medium leading-relaxed text-morandi-text my-4 p-4 rounded-2xl bg-morandi-bg/80 border border-morandi-sand">
+                    <!-- JS 填入 -->
+                </div>
+                <p id="q-hint" class="text-xs sm:text-sm text-morandi-muted mb-5">中文提示：...</p>
+
+                <!-- 四個選項 -->
+                <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- JS 填入 -->
+                </div>
+
+                <!-- 即時解析面板 -->
+                <div id="q-explanation-box" class="hidden mt-6 p-5 rounded-2xl border transition-all">
+                    <div class="flex items-center gap-2 font-bold text-sm sm:text-base mb-1.5" id="q-result-title"></div>
+                    <p id="q-explanation-text" class="text-xs sm:text-sm leading-relaxed text-morandi-text"></p>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextQuizQuestion()" id="q-next-btn"
+                            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-morandi-blue text-white hover:bg-morandi-blueDark transition shadow-2xs">
+                            下一題 →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 測驗結算成績單 -->
+            <div id="quiz-summary-box" class="hidden bg-white rounded-3xl p-6 sm:p-8 border border-morandi-sand text-center space-y-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-morandi-sageLight text-morandi-sageDark text-3xl">
+                    🎉
+                </div>
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-morandi-text">測驗完成！</h3>
+                    <p id="summary-comment" class="text-sm text-morandi-muted mt-1">表現很棒！</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                    <div class="p-3.5 rounded-2xl bg-morandi-bg border border-morandi-sand">
+                        <div class="text-xs text-morandi-muted">總得分</div>
+                        <div id="summary-score" class="text-2xl font-bold text-morandi-blueDark mt-0.5">100分</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-morandi-sageLight/70 border border-morandi-sage/30">
+                        <div class="text-xs text-morandi-sageDark">答對題數</div>
+                        <div id="summary-correct" class="text-2xl font-bold text-morandi-sageDark mt-0.5">10 題</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-morandi-clayLight/70 border border-morandi-clay/30">
+                        <div class="text-xs text-morandi-clay">待加強錯題</div>
+                        <div id="summary-wrong" class="text-2xl font-bold text-morandi-clay mt-0.5">0 題</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button id="retry-wrong-btn" onclick="startQuiz(true)"
+                        class="px-5 py-2.5 rounded-xl text-sm font-medium bg-morandi-mauve text-white hover:opacity-90 transition shadow-2xs">
+                        🔄 只重測答錯題目 (<span id="wrong-btn-count">0</span>題)
+                    </button>
+                    <button onclick="startQuiz(false)"
+                        class="px-5 py-2.5 rounded-xl text-sm font-medium bg-morandi-blue text-white hover:bg-morandi-blueDark transition shadow-2xs">
+                        重新測驗本範圍題目
+                    </button>
+                </div>
+
+                <div id="wrong-review-list" class="text-left max-w-2xl mx-auto pt-4 border-t border-morandi-surface space-y-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-morandi-muted border-t border-morandi-sand">
+        <p>みんなの日本語 第1〜4冊（第1課〜第50課）全方位互動學習手札 ・ 支援自訂範圍、振假名切換與原生語音朗讀</p>
+    </footer>
+
+    <!-- ============================================================== -->
+    <!-- JavaScript 完整 50 課資料庫與互動邏輯                            -->
+    <!-- ============================================================== -->
+    <script>
+        // ==========================================
+        // 1. 完整 50 課核心資料庫 (第1冊 ~ 第4冊)
+        // ==========================================
+        const lessonsDatabase = [
+            // --- 第1冊：初級 I (第 1 課 ～ 第 13 課) ---
+            {
+                lesson: 1, book: 1, bookName: '第1冊 初級I',
+                title: '名詞肯定・否定・疑問句（～は ～です）',
+                patterns: ['N1 は N2 です', 'N1 は N2 じゃ ありません', 'N1 も N2 です', 'N1 の N2'],
+                tip: '主題助詞「は」念作 wa；「～さん」不可加在自己名字後面。',
+                examples: [
+                    { ruby: '<ruby>私<rt>わたし</rt></ruby>は <ruby>会社員<rt>かいしゃいん</rt></ruby>です。', plain: '私は 会社員です。', meaning: '我是公司職員。' },
+                    { ruby: 'サントスさんは <ruby>学生<rt>がくせい</rt></ruby>じゃ ありません。', plain: 'サントスさんは 学生じゃ ありません。', meaning: '山多斯先生不是學生。' }
+                ],
+                quiz: {
+                    qRuby: 'ミラーさんは <ruby>医者<rt>いしゃ</rt></ruby>＿＿＿＿＿。（不是醫生）',
+                    audio: 'ミラーさんは 医者じゃ ありません。',
+                    hint: '米勒先生不是醫生。',
+                    options: ['じゃ ありません', 'では です', 'ではありませんか', 'が ありません'],
+                    ans: 0,
+                    exp: '名詞句的現在否定禮貌形為「～じゃ ありません」（書面語為「ではありません」）。'
+                }
+            },
+            {
+                lesson: 2, book: 1, bookName: '第1冊 初級I',
+                title: '事物指示代名詞（これ・それ・あれ・どれ）',
+                patterns: ['これ / それ / あれ は N です', 'この / その / あの N', 'N1 の N2（所屬）'],
+                tip: '「これ」單獨當主詞；「この」後面必須直接接名詞（如：この本）。',
+                examples: [
+                    { ruby: 'これは <ruby>辞書<rt>じしょ</rt></ruby>です。', plain: 'これは 辞書です。', meaning: '這是字典。' },
+                    { ruby: 'それは だれの <ruby>傘<rt>かさ</rt></ruby>ですか。――<ruby>私<rt>わたし</rt></ruby>のです。', plain: 'それは だれの 傘ですか。――私のです。', meaning: '那是誰的傘？——是我的。' }
+                ],
+                quiz: {
+                    qRuby: '＿＿＿＿＿ <ruby>本<rt>ほん</rt></ruby>は <ruby>私<rt>わたし</rt></ruby>のです。',
+                    audio: 'この 本は 私のです。',
+                    hint: '這本書是我的。',
+                    options: ['これ', 'この', 'ここ', 'どれ'],
+                    ans: 1,
+                    exp: '後面直接接名詞「本（書）」時，必須使用連體詞「この / その / あの」。'
+                }
+            },
+            {
+                lesson: 3, book: 1, bookName: '第1冊 初級I',
+                title: '場所指示代名詞（ここ・そこ・あそこ・どこ）',
+                patterns: ['ここ / そこ / あそこ は 場所 です', 'N は どこ / どちら ですか', 'お国 / お仕事（美化語）'],
+                tip: '詢問公司、學校或國家名稱時，常用禮貌疑問詞「どちら」。',
+                examples: [
+                    { ruby: '<ruby>お手洗<rt>てあら</rt></ruby>いは どこですか。――あそこです。', plain: 'お手洗いは どこですか。――あそこです。', meaning: '洗手間在哪裡？——在那邊。' },
+                    { ruby: '<ruby>会社<rt>かいしゃ</rt></ruby>は どちらですか。', plain: '会社は どちらですか。', meaning: '請問您在哪家公司高就？' }
+                ],
+                quiz: {
+                    qRuby: 'エレベーターは ＿＿＿＿＿ ですか。――あちらです。',
+                    audio: 'エレベーターは どちら ですか。――あちらです。',
+                    hint: '請問電梯在哪邊？（禮貌問法）',
+                    options: ['どれ', 'だれ', 'どちら', 'なん'],
+                    ans: 2,
+                    exp: '回答為「あちら（那邊，禮貌形）」，對應的疑問詞為「どちら（哪邊）」。'
+                }
+            },
+            {
+                lesson: 4, book: 1, bookName: '第1冊 初級I',
+                title: '時間點助詞「に」與起訖「から～まで」',
+                patterns: ['～時 ～分 です', '時間 に V ます', '時間1 から 時間2 まで', 'V ませんでした（過去否定）'],
+                tip: '具體時間點（7時、月曜日）加「に」；「今日、昨日、毎日」等相對時間不加「に」。',
+                examples: [
+                    { ruby: '<ruby>毎朝<rt>まいあさ</rt></ruby> 7<ruby>時<rt>じ</rt></ruby>に <ruby>起<rt>お</rt></ruby>きます。', plain: '毎朝 7時に 起きます。', meaning: '每天早上 7 點起床。' },
+                    { ruby: '<ruby>昨日<rt>きのう</rt></ruby>の <ruby>晩<rt>ばん</rt></ruby>、<ruby>勉強<rt>べんきょう</rt></ruby>しませんでした。', plain: '昨日の 晩、勉強しませんでした。', meaning: '昨天晚上沒有念書。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>銀行<rt>ぎんこう</rt></ruby>は 9<ruby>時<rt>じ</rt></ruby> ＿＿＿＿＿ 3<ruby>時<rt>じ</rt></ruby> ＿＿＿＿＿ です。',
+                    audio: '銀行は 9時から 3時まで です。',
+                    hint: '銀行從 9 點營業到 3 點。',
+                    options: ['から ／ まで', 'まで ／ から', 'に ／ で', 'へ ／ に'],
+                    ans: 0,
+                    exp: '時間或地點的起點用清音「から (kara)」，終點用濁音「まで (made)」。'
+                }
+            },
+            {
+                lesson: 5, book: 1, bookName: '第1冊 初級I',
+                title: '移動方向「へ」與交通工具「で」',
+                patterns: ['場所 へ 行きます / 来ます / 帰ります', '交通工具 で 行きます', '歩いて 行きます'],
+                tip: '方向助詞「へ」念作 e。走路不加「で」，直接用「歩いて」。',
+                examples: [
+                    { ruby: '<ruby>電車<rt>でんしゃ</rt></ruby>で <ruby>京都<rt>きょうと</rt></ruby>へ <ruby>行<rt>い</rt></ruby>きます。', plain: '電車で 京都へ 行きます。', meaning: '搭電車去京都。' },
+                    { ruby: '<ruby>駅<rt>えき</rt></ruby>から <ruby>歩<rt>ある</rt></ruby>いて <ruby>帰<rt>かえ</rt></ruby>りました。', plain: '駅から 歩いて 帰りました。', meaning: '從車站走路回家了。' }
+                ],
+                quiz: {
+                    qRuby: 'バス ＿＿＿＿＿ <ruby>病院<rt>びょういん</rt></ruby>へ <ruby>行<rt>い</rt></ruby>きます。',
+                    audio: 'バスで 病院へ 行きます。',
+                    hint: '搭公車去醫院。',
+                    options: ['に', 'を', 'へ', 'で'],
+                    ans: 3,
+                    exp: '交通工具後面固定使用表示手段方法的助詞「で」（バスで＝搭公車）。'
+                }
+            },
+            {
+                lesson: 6, book: 1, bookName: '第1冊 初級I',
+                title: '他動詞受詞「を」與動作場所「で」',
+                patterns: ['N を 他動詞ます', '場所 で V ます', 'V ませんか（邀約）', 'V ましょう（提議）'],
+                tip: '受詞助詞「を」念作 o；動作發生的場所用「で」（如：在車站買報紙）。',
+                examples: [
+                    { ruby: '<ruby>駅<rt>えき</rt></ruby>で <ruby>新聞<rt>しんぶん</rt></ruby>を <ruby>買<rt>か</rt></ruby>います。', plain: '駅で 新聞を 買います。', meaning: '在車站買報紙。' },
+                    { ruby: 'いっしょに コーヒーを <ruby>飲<rt>の</rt></ruby>みませんか。', plain: 'いっしょに コーヒーを 飲みませんか。', meaning: '要不要一起喝杯咖啡呢？' }
+                ],
+                quiz: {
+                    qRuby: 'デパート ＿＿＿＿＿ <ruby>靴<rt>くつ</rt></ruby>を <ruby>買<rt>か</rt></ruby>いました。',
+                    audio: 'デパートで 靴を 買いました。',
+                    hint: '在百貨公司買了鞋子。',
+                    options: ['に', 'で', 'へ', 'を'],
+                    ans: 1,
+                    exp: '動作「買（買います）」發生的場所，必須用助詞「で」。'
+                }
+            },
+            {
+                lesson: 7, book: 1, bookName: '第1冊 初級I',
+                title: '工具手段「で」與授受動詞（あげます・もらいます）',
+                patterns: ['工具 / 語言 で V ます', '人 に N を あげます（給）', '人 に（から）N を もらいます（收到）'],
+                tip: '「あげます」不能用於「別人給我」；「もらいます」的對象可接「に」或「から」。',
+                examples: [
+                    { ruby: '<ruby>日本語<rt>にほんご</rt></ruby>で レポートを <ruby>書<rt>か</rt></ruby>きます。', plain: '日本語で レポートを 書きます。', meaning: '用日文寫報告。' },
+                    { ruby: '<ruby>友達<rt>ともだち</rt></ruby>に プレゼントを もらいました。', plain: '友達に プレゼントを もらいました。', meaning: '從朋友那裡收到了禮物。' }
+                ],
+                quiz: {
+                    qRuby: 'はし ＿＿＿＿＿ ご<ruby>飯<rt>はん</rt></ruby>を <ruby>食<rt>た</rt></ruby>べます。',
+                    audio: 'はしで ご飯を 食べます。',
+                    hint: '用筷子吃飯。',
+                    options: ['を', 'に', 'で', 'が'],
+                    ans: 2,
+                    exp: '使用某種工具或語言進行動作時，使用助詞「で」。'
+                }
+            },
+            {
+                lesson: 8, book: 1, bookName: '第1冊 初級I',
+                title: 'い形容詞與な形容詞的基本用法',
+                patterns: ['い形（去い）＋ くないです', 'な形 ＋ じゃ ありません', 'い形 ＋ N ／ な形 ＋ な ＋ N'],
+                tip: '「いいです（好）」是特殊例外，否定形式為「よくないです」。',
+                examples: [
+                    { ruby: 'この ラーメンは あまり おいしくないです。', plain: 'この ラーメンは あまり おいしくないです。', meaning: '這碗拉麵不太好吃。' },
+                    { ruby: '<ruby>奈良<rt>なら</rt></ruby>は <ruby>静<rt>しず</rt></ruby>かな <ruby>町<rt>まち</rt></ruby>です。', plain: '奈良は 静かな 町です。', meaning: '奈良是個安靜的城鎮。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>今日<rt>きょう</rt></ruby>は <ruby>天気<rt>てんき</rt></ruby>が あまり ＿＿＿＿＿。',
+                    audio: '今日は 天気が あまり よくないです。',
+                    hint: '今天天氣不太好。（いい 的否定）',
+                    options: ['いくないです', 'よくないです', 'いいじゃ ありません', 'よかったでした'],
+                    ans: 1,
+                    exp: '「いいです」變化時需改回詞幹「よ」，因此現在否定為「よくないです」。'
+                }
+            },
+            {
+                lesson: 9, book: 1, bookName: '第1冊 初級I',
+                title: '喜好・擅長・理解（～が 好き・上手・わかります）',
+                patterns: ['N が 好きです / 嫌いです', 'N が 上手です / 下手です', 'N が わかります / あります'],
+                tip: '情感、能力、理解與擁有的對象一律搭配助詞「が」，不可用「を」。',
+                examples: [
+                    { ruby: '<ruby>私<rt>わたし</rt></ruby>は <ruby>抹茶<rt>まっちゃ</rt></ruby>が <ruby>好<rt>す</rt></ruby>きです。', plain: '私は 抹茶が 好きです。', meaning: '我喜歡抹茶。' },
+                    { ruby: 'ひらがなが だいたい わかります。', plain: 'ひらがなが だいたい わかります。', meaning: '平假名大概都看得懂。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>田中<rt>たなか</rt></ruby>さんは <ruby>料理<rt>りょうり</rt></ruby> ＿＿＿＿＿ とても <ruby>上手<rt>じょうず</rt></ruby>です。',
+                    audio: '田中さんは 料理が とても 上手です。',
+                    hint: '田中先生非常擅長料理。',
+                    options: ['を', 'が', 'に', 'で'],
+                    ans: 1,
+                    exp: '「上手（擅長）」、「好き（喜歡）」、「わかります（懂）」的對象一律用助詞「が」。'
+                }
+            },
+            {
+                lesson: 10, book: 1, bookName: '第1冊 初級I',
+                title: '存在句：有生命「います」vs 無生命「あります」',
+                patterns: ['場所 に 人・動物 が います', '場所 に 物・植物 が あります', 'N1 の 上 / 下 / 中 / 隣'],
+                tip: '會自己移動的生命體（人、動物）用「います」；物品、植物、建築用「あります」。',
+                examples: [
+                    { ruby: '<ruby>公園<rt>こうえん</rt></ruby>に <ruby>子<rt>こ</rt></ruby>どもが います。', plain: '公園に 子どもが います。', meaning: '公園裡有小孩。' },
+                    { ruby: '<ruby>机<rt>つくえ</rt></ruby>の <ruby>上<rt>うえ</rt></ruby>に <ruby>写真<rt>しゃしん</rt></ruby>が あります。', plain: '机の 上に 写真が あります。', meaning: '桌子上有照片。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>庭<rt>にわ</rt></ruby>に かわいい <ruby>猫<rt>ねこ</rt></ruby>が ＿＿＿＿＿。',
+                    audio: '庭に かわいい 猫が います。',
+                    hint: '院子裡有可愛的貓咪。',
+                    options: ['あります', 'います', 'です', 'します'],
+                    ans: 1,
+                    exp: '貓咪是有生命的動物，存在句必須使用「います」。'
+                }
+            },
+            {
+                lesson: 11, book: 1, bookName: '第1冊 初級I',
+                title: '量詞與時間長度（ひとつ〜とお）',
+                patterns: ['ひとつ・ふたつ・みっつ・よっつ・いつつ・むっつ・ななつ・やっつ・ここのつ・とお', '時間長度 ＋ V ます'],
+                tip: '1〜10萬用個數中，只有 10（とお）字尾沒有「つ」；數量詞後不加助詞「を」。',
+                examples: [
+                    { ruby: 'りんごを <ruby>五<rt>いつ</rt></ruby>つ 買いました。（5:いつつ / 6:むっつ / 7:ななつ）', plain: 'りんごを いつつ 買いました。', meaning: '買了 5 顆蘋果。' },
+                    { ruby: '<ruby>荷物<rt>にもつ</rt></ruby>が <ruby>八<rt>やっ</rt></ruby>つ あります。（8:やっつ / 9:ここのつ / 10:とお）', plain: '荷物が やっつ あります。', meaning: '有 8 件行李。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>箱<rt>はこ</rt></ruby>の <ruby>中<rt>なか</rt></ruby>に ケーキが ＿＿＿＿＿ あります。（9個）',
+                    audio: '箱の 中に ケーキが ここのつ あります。',
+                    hint: '盒子裡面有 9 個蛋糕。',
+                    options: ['ななつ', 'ここのつ', 'いつつ', 'とお'],
+                    ans: 1,
+                    exp: '「9 個」的日文萬用個數是「ここのつ (kokonotsu)」。いつつ(5)、ななつ(7)、とお(10)。'
+                }
+            },
+            {
+                lesson: 12, book: 1, bookName: '第1冊 初級I',
+                title: '形容詞過去式與比較級（～より／いちばん）',
+                patterns: ['い形（去い）＋ かったです / くなかったです', 'な形 ＋ でした / じゃ ありませんでした', 'N1 は N2 より 形 です', 'N1 の 中で N2 が いちばん 形 です'],
+                tip: '「いいです」的過去肯定為「よかったです」，過去否定為「よくなかったです」。',
+                examples: [
+                    { ruby: '<ruby>昨日<rt>きのう</rt></ruby>の パーティーは とても <ruby>楽<rt>たの</rt></ruby>しかったです。', plain: '昨日の パーティーは とても 楽しかったです。', meaning: '昨天的派對非常開心。' },
+                    { ruby: '<ruby>飛行機<rt>ひこうき</rt></ruby>は <ruby>新幹線<rt>しんかんせん</rt></ruby>より <ruby>速<rt>はや</rt></ruby>いです。', plain: '飛行機は 新幹線より 速いです。', meaning: '飛機比新幹線快。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>昨日<rt>きのう</rt></ruby>の <ruby>旅行<rt>りょこう</rt></ruby>は とても ＿＿＿＿＿。（過去肯定）',
+                    audio: '昨日の 旅行は とても 楽しかったです。',
+                    hint: '昨天的旅行非常開心。',
+                    options: ['楽しいでした', '楽しくかったです', '楽しかったです', '楽しくなかったです'],
+                    ans: 2,
+                    exp: 'い形容詞過去肯定：去掉字尾「い」加上「かったです」➔「楽しかったです」。'
+                }
+            },
+            {
+                lesson: 13, book: 1, bookName: '第1冊 初級I',
+                title: '願望表現（～が ほしいです／～たいです）',
+                patterns: ['N が ほしいです（想要某物）', 'Vます形（去ます）＋ たいです（想做某事）', '場所 へ 目的（Vます/N）に 行きます'],
+                tip: '第三人稱的願望不可直接用「ほしいです / たいです」（需改用 ～たがっています）。',
+                examples: [
+                    { ruby: '<ruby>新<rt>あたら</rt></ruby>しい カメラが ほしいです。', plain: '新しい カメラが ほしいです。', meaning: '我想要新相機。' },
+                    { ruby: '<ruby>疲<rt>つか</rt></ruby>れましたから、<ruby>早<rt>はや</rt></ruby>く <ruby>寝<rt>ね</rt></ruby>たいです。', plain: '疲れましたから、早く 寝たいです。', meaning: '因為累了，想早點睡覺。' }
+                ],
+                quiz: {
+                    qRuby: 'のどが <ruby>渇<rt>かわ</rt></ruby>きましたから、<ruby>冷<rt>つめ</rt></ruby>たい <ruby>水<rt>みず</rt></ruby>を ＿＿＿＿＿。',
+                    audio: 'のどが 渇きましたから、冷たい 水を 飲みたいです。',
+                    hint: '因為口渴了，想喝冰水。',
+                    options: ['飲むたいです', '飲みますたいです', '飲みたいです', '飲んでたいです'],
+                    ans: 2,
+                    exp: '動詞ます形去掉「ます」加上「たいです」：「飲みます」➔「飲みたいです」。'
+                }
+            },
+
+            // --- 第2冊：初級 II (第 14 課 ～ 第 25 課) ---
+            {
+                lesson: 14, book: 2, bookName: '第2冊 初級II',
+                title: '動詞「て形」與現在進行・請求（～てください／～ています）',
+                patterns: ['Vて ください（請做…）', 'Vて います（正在做…）', 'Vましょうか（我來幫你…吧）'],
+                tip: '一類動詞て形口訣：い・ち・り ➔ って；み・び・に ➔ んで；き ➔ いて；ぎ ➔ いで；し ➔ して（例外：行きます ➔ 行って）。',
+                examples: [
+                    { ruby: 'ちょっと <ruby>待<rt>ま</rt></ruby>って ください。', plain: 'ちょっと 待って ください。', meaning: '請稍等一下。' },
+                    { ruby: '<ruby>今<rt>いま</rt></ruby> <ruby>雨<rt>あめ</rt></ruby>が <ruby>降<rt>ふ</rt></ruby>って います。', plain: '今 雨が 降って います。', meaning: '現在正在下雨。' }
+                ],
+                quiz: {
+                    qRuby: 'ここに <ruby>名前<rt>なまえ</rt></ruby>を ＿＿＿＿＿ ください。',
+                    audio: 'ここに 名前を 書いて ください。',
+                    hint: '請在這裡寫上名字。（書きます）',
+                    options: ['書きて', '書いて', '書いで', '書って'],
+                    ans: 1,
+                    exp: '一類動詞「書きます」字尾為「き」，變て形為「書いて」（例外只有 行きます ➔ 行って）。'
+                }
+            },
+            {
+                lesson: 15, book: 2, bookName: '第2冊 初級II',
+                title: '許可與禁止・持續狀態（～てもいいです／～てはいけません）',
+                patterns: ['Vても いいですか（可以…嗎？）', 'Vては いけません（不可以…）', 'Vて います（狀態・職業・居住）'],
+                tip: '「結婚しています（已婚）」、「住んでいます（住在…）」、「知っています（知道）」皆表示持續狀態。',
+                examples: [
+                    { ruby: 'ここで <ruby>写真<rt>しゃしん</rt></ruby>を <ruby>撮<rt>と</rt></ruby>っても いいですか。', plain: 'ここで 写真を 撮っても いいですか。', meaning: '可以在這裡拍照嗎？' },
+                    { ruby: 'この <ruby>部屋<rt>へや</rt></ruby>に <ruby>入<rt>はい</rt></ruby>っては いけません。', plain: 'この 部屋に 入っては いけません。', meaning: '不可以進入這個房間。' }
+                ],
+                quiz: {
+                    qRuby: 'この カタログを ＿＿＿＿＿ いいですか。',
+                    audio: 'この カタログを もらっても いいですか。',
+                    hint: '我可以拿這份型錄嗎？（もらいます）',
+                    options: ['もらいて', 'もらっても', 'もらっては', 'もらいますも'],
+                    ans: 1,
+                    exp: '詢問許可的句型為「動詞て形 ＋ も いいですか」。もらいます ➔ もらっても いいですか。'
+                }
+            },
+            {
+                lesson: 16, book: 2, bookName: '第2冊 初級II',
+                title: '動作依序進行與特徵描述（～てから／～は ～が）',
+                patterns: ['V1て、V2て、V3 ます', 'V1て から、V2 ます（做完V1之後再V2）', 'N1 は N2 が 形 です'],
+                tip: '「～てから」強調前後動作的先後順序，且一句話中只能使用一次。',
+                examples: [
+                    { ruby: '<ruby>仕事<rt>しごと</rt></ruby>が <ruby>終<rt>お</rt></ruby>わって から、<ruby>飲<rt>の</rt></ruby>みに <ruby>行<rt>い</rt></ruby>きます。', plain: '仕事が 終わって から、飲みに 行きます。', meaning: '工作結束之後再去喝一杯。' },
+                    { ruby: '<ruby>大阪<rt>おおさか</rt></ruby>は <ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>が おいしいです。', plain: '大阪は 食べ物が おいしいです。', meaning: '大阪的食物很好吃。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>手<rt>て</rt></ruby>を ＿＿＿＿＿ から、ご<ruby>飯<rt>はん</rt></ruby>を <ruby>食<rt>た</rt></ruby>べます。',
+                    audio: '手を 洗って から、ご飯を 食べます。',
+                    hint: '洗手之後再吃飯。（洗います）',
+                    options: ['洗い', '洗う', '洗って', '洗った'],
+                    ans: 2,
+                    exp: '「～てから」前面接動詞て形，「洗います」➔「洗って」。'
+                }
+            },
+            {
+                lesson: 17, book: 2, bookName: '第2冊 初級II',
+                title: '動詞「ない形」與義務・不需（～なければなりません／～なくてもいいです）',
+                patterns: ['Vないで ください（請不要…）', 'Vなければ なりません（必須…）', 'Vなくても いいです（不…也可以）'],
+                tip: '一類動詞變ない形：把ます前的「い段音」改成同行的「あ段音」（い ➔ わ）＋ ない。',
+                examples: [
+                    { ruby: '<ruby>薬<rt>くすり</rt></ruby>を <ruby>飲<rt>の</rt></ruby>まなければ なりません。', plain: '薬を 飲まなければ なりません。', meaning: '必須吃藥。' },
+                    { ruby: '<ruby>明日<rt>あした</rt></ruby>は <ruby>来<rt>こ</rt></ruby>なくても いいです。', plain: '明日は 来なくても いいです。', meaning: '明天不來也可以。' }
+                ],
+                quiz: {
+                    qRuby: 'パスポートを ＿＿＿＿＿ ください。',
+                    audio: 'パスポートを 忘れないで ください。',
+                    hint: '請不要忘記護照。（忘れます）',
+                    options: ['忘れないで', '忘れなくて', '忘れない', '忘れるないで'],
+                    ans: 0,
+                    exp: '請別人不要做某事，使用「動詞ない形 ＋ で ください」。忘れます ➔ 忘れないで ください。'
+                }
+            },
+            {
+                lesson: 18, book: 2, bookName: '第2冊 初級II',
+                title: '動詞「字典形」與能力・興趣・之前（～ことができます／～まえに）',
+                patterns: ['N / V字典形 こと が できます（會/能夠…）', '趣味は N / V字典形 こと です', 'V1字典形 / N の まえに、V2（在…之前）'],
+                tip: '「～まえに」不論後面動詞是現在或過去式，前面永遠接動詞「字典形」！',
+                examples: [
+                    { ruby: '<ruby>私<rt>わたし</rt></ruby>は ピアノを <ruby>弾<rt>ひ</rt></ruby>く ことが できます。', plain: '私は ピアノを 弾く ことが できます。', meaning: '我會彈鋼琴。' },
+                    { ruby: '<ruby>寝<rt>ね</rt></ruby>る まえに、<ruby>本<rt>ほん</rt></ruby>を <ruby>読<rt>よ</rt></ruby>みます。', plain: '寝る まえに、本を 読みます。', meaning: '睡覺前看書。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>日本<rt>にほん</rt></ruby>へ ＿＿＿＿＿ まえに、<ruby>日本語<rt>にほんご</rt></ruby>を <ruby>勉強<rt>べんきょう</rt></ruby>しました。',
+                    audio: '日本へ 来る まえに、日本語を 勉強しました。',
+                    hint: '來日本之前學了日文。（来ます）',
+                    options: ['来た', '来て', '来る', '来ます'],
+                    ans: 2,
+                    exp: '「～まえに（在…之前）」前面必須接動詞字典形，「来ます」的字典形為「来る（くる）」。'
+                }
+            },
+            {
+                lesson: 19, book: 2, bookName: '第2冊 初級II',
+                title: '動詞「た形」與經驗・列舉（～たことがあります／～たり～たりします）',
+                patterns: ['Vた ことが あります（曾經做過…）', 'V1たり、V2たり します（又做…又做…）', 'い形く / な形に / Nに なります（變得…）'],
+                tip: '「た形」變化規則與「て形」完全相同，只要把 て/で 換成 た/だ 即可。',
+                examples: [
+                    { ruby: '<ruby>富士山<rt>ふじさん</rt></ruby>に <ruby>登<rt>のぼ</rt></ruby>った ことが あります。', plain: '富士山に 登った ことが あります。', meaning: '我曾經爬過富士山。' },
+                    { ruby: '<ruby>日曜日<rt>にちようび</rt></ruby>は <ruby>映画<rt>えいが</rt></ruby>を <ruby>見<rt>み</rt></ruby>たり、<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>したり します。', plain: '日曜日は 映画を 見たり、買い物したり します。', meaning: '星期天有時看電影、有時買東西。' }
+                ],
+                quiz: {
+                    qRuby: 'すしを ＿＿＿＿＿ ことが ありますか。',
+                    audio: 'すしを 食べた ことが ありますか。',
+                    hint: '你曾經吃過壽司嗎？（食べます）',
+                    options: ['食べる', '食べて', '食べた', '食べない'],
+                    ans: 2,
+                    exp: '表示過去經驗「曾經…」，使用「動詞た形 ＋ ことが あります」。'
+                }
+            },
+            {
+                lesson: 20, book: 2, bookName: '第2冊 初級II',
+                title: '丁寧形（禮貌體）與普通形（常體）',
+                patterns: ['Vます ➔ 字典形', 'Vません ➔ ない形', 'Vました ➔ た形', 'Vませんでした ➔ なかった形'],
+                tip: '朋友、家人之間使用普通形；な形容詞與名詞的現在肯定普通形為「だ」（疑問句時省略 だ）。',
+                examples: [
+                    { ruby: '<ruby>明日<rt>あした</rt></ruby> <ruby>東京<rt>とうきょう</rt></ruby>へ <ruby>行<rt>い</rt></ruby>く？――うん、<ruby>行<rt>い</rt></ruby>く。', plain: '明日 東京へ 行く？――うん、行く。', meaning: '明天要去東京嗎？——嗯，要去。' },
+                    { ruby: 'きのうは <ruby>暇<rt>ひま</rt></ruby>だった？――ううん、<ruby>暇<rt>ひま</rt></ruby>じゃ なかった。', plain: 'きのうは 暇だった？――ううん、暇じゃ なかった。', meaning: '昨天有空嗎？——不，沒空。' }
+                ],
+                quiz: {
+                    qRuby: '「<ruby>昨日<rt>きのう</rt></ruby> <ruby>勉強<rt>べんきょう</rt></ruby>しませんでした」の 普通形は どれですか。',
+                    audio: '昨日 勉強しなかった。',
+                    hint: '請選出「沒有念書（過去否定）」的普通形。',
+                    options: ['勉強しない', '勉強しなかった', '勉強した', '勉強する'],
+                    ans: 1,
+                    exp: '「～ませんでした」的普通形是「ない形去い ＋ かった」➔「勉強しなかった」。'
+                }
+            },
+            {
+                lesson: 21, book: 2, bookName: '第2冊 初級II',
+                title: '推測意見與引用發言（～と思います／～と言います）',
+                patterns: ['普通形 と 思います（我覺得…）', '「句子」/ 普通形 と 言います（說…）', '普通形 でしょう？（…對吧？）'],
+                tip: 'な形容詞與名詞接「と思います」時，現在肯定必須保留「だ」（如：便利だと思います）。',
+                examples: [
+                    { ruby: '<ruby>明日<rt>あした</rt></ruby>は <ruby>雨<rt>あめ</rt></ruby>が <ruby>降<rt>ふ</rt></ruby>る と <ruby>思<rt>おも</rt></ruby>います。', plain: '明日は 雨が 降る と 思います。', meaning: '我覺得明天會下雨。' },
+                    { ruby: '<ruby>田中<rt>たなか</rt></ruby>さんは <ruby>来週<rt>らいしゅう</rt></ruby> <ruby>出張<rt>しゅっちょう</rt></ruby>する と <ruby>言<rt>い</rt></ruby>いました。', plain: '田中さんは 来週 出張する と 言いました。', meaning: '田中先生說下週要出差。' }
+                ],
+                quiz: {
+                    qRuby: 'この <ruby>町<rt>まち</rt></ruby>は とても ＿＿＿＿＿ と <ruby>思<rt>おも</rt></ruby>います。（方便：便利）',
+                    audio: 'この 町は とても 便利だ と 思います。',
+                    hint: '我覺得這個城鎮非常方便。（な形容詞）',
+                    options: ['便利', '便利だ', '便利な', '便利で'],
+                    ans: 1,
+                    exp: 'な形容詞接「と思います」時，需要用普通形「だ」結尾（便利だと思います）。'
+                }
+            },
+            {
+                lesson: 22, book: 2, bookName: '第2冊 初級II',
+                title: '動詞普通形修飾名詞（名詞修飾子句）',
+                patterns: ['（動詞普通形子句）＋ 名詞', 'N1 は （修飾子句）N2 です'],
+                tip: '修飾子句中的主詞助詞「は」要改成「が」（如：私が 撮った 写真＝我拍的照片）。',
+                examples: [
+                    { ruby: 'これは <ruby>私<rt>わたし</rt></ruby>が <ruby>撮<rt>と</rt></ruby>った <ruby>写真<rt>しゃしん</rt></ruby>です。', plain: 'これは 私が 撮った 写真です。', meaning: '這是我拍的照片。' },
+                    { ruby: 'あそこで <ruby>新聞<rt>しんぶん</rt></ruby>を <ruby>読<rt>よ</rt></ruby>んで いる <ruby>人<rt>ひと</rt></ruby>は <ruby>部長<rt>ぶちょう</rt></ruby>です。', plain: 'あそこで 新聞を 読んで いる 人は 部長です。', meaning: '在那邊看報紙的人是部長。' }
+                ],
+                quiz: {
+                    qRuby: 'きのう <ruby>買<rt>か</rt></ruby>った <ruby>本<rt>ほん</rt></ruby> ＿＿＿＿＿ とても おもしろかったです。',
+                    audio: 'きのう 買った 本は とても おもしろかったです。',
+                    hint: '昨天買的書非常有趣。',
+                    options: ['は', 'を', 'に', 'で'],
+                    ans: 0,
+                    exp: '「きのう 買った 本（昨天買的書）」整個當作句子的主題，後面加上主題助詞「は」。'
+                }
+            },
+            {
+                lesson: 23, book: 2, bookName: '第2冊 初級II',
+                title: '時間點「とき」與既定條件「と」',
+                patterns: ['V字典形 / Vた形 / 形 / Nの ＋ とき（…的時候）', 'V字典形 と、必然結果（一…就…）'],
+                tip: '「V字典形＋とき」表示動作發生前；「Vた形＋とき」表示動作完成後。',
+                examples: [
+                    { ruby: '<ruby>日本<rt>にほん</rt></ruby>へ <ruby>行<rt>い</rt></ruby>く とき、この かばんを <ruby>買<rt>か</rt></ruby>いました。', plain: '日本へ 行く とき、この かばんを 買いました。', meaning: '要去日本的時候（出發前）買了這個包包。' },
+                    { ruby: 'この ボタンを <ruby>押<rt>お</rt></ruby>す と、お<ruby>釣<rt>つ</rt></ruby>りが <ruby>出<rt>で</rt></ruby>ます。', plain: 'この ボタンを 押す と、お釣りが 出ます。', meaning: '一按下這個按鈕，零錢就會出來。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>道<rt>みち</rt></ruby>を <ruby>渡<rt>わた</rt></ruby>る ＿＿＿＿＿、<ruby>車<rt>くるま</rt></ruby>に <ruby>気<rt>き</rt></ruby>を つけて ください。',
+                    audio: '道を 渡る とき、車に 気を つけて ください。',
+                    hint: '過馬路的時候，請小心車子。',
+                    options: ['と', 'とき', 'たら', 'ながら'],
+                    ans: 1,
+                    exp: '表示「做某動作的時候」，使用「動詞字典形 ＋ とき」。'
+                }
+            },
+            {
+                lesson: 24, book: 2, bookName: '第2冊 初級II',
+                title: '授受動詞「くれます」與動作授受（～てあげます／もらいます／くれます）',
+                patterns: ['（別人）は 私に N を くれます', 'Vて あげます（幫別人做）', 'Vて もらいます（請別人做）', 'Vて くれます（別人幫我做）'],
+                tip: '只要接受恩惠的是「我（或我方家人）」，動詞一定要用「くれます / てくれます」！',
+                examples: [
+                    { ruby: '<ruby>佐藤<rt>さとう</rt></ruby>さんは <ruby>私<rt>わたし</rt></ruby>に チョコレートを くれました。', plain: '佐藤さんは 私に チョコレートを くれました。', meaning: '佐藤小姐給了我巧克力。' },
+                    { ruby: '<ruby>山田<rt>やまだ</rt></ruby>さんが <ruby>駅<rt>えき</rt></ruby>まで <ruby>送<rt>おく</rt></ruby>って くれました。', plain: '山田さんが 駅まで 送って くれました。', meaning: '山田先生開車送我到車站。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>雨<rt>あめ</rt></ruby>が <ruby>降<rt>ふ</rt></ruby>って いたので、<ruby>友達<rt>ともだち</rt></ruby>が <ruby>傘<rt>かさ</rt></ruby>を <ruby>貸<rt>か</rt></ruby>して ＿＿＿＿＿。',
+                    audio: '雨が 降って いたので、友達が 傘を 貸して くれました。',
+                    hint: '因為下雨，朋友借了我雨傘。（主詞為友達が）',
+                    options: ['あげました', 'もらいました', 'くれました', 'やりました'],
+                    ans: 2,
+                    exp: '主詞是「友達が（朋友）」，受惠者是「我」，別人主動幫我做某事要用「～てくれます」。'
+                }
+            },
+            {
+                lesson: 25, book: 2, bookName: '第2冊 初級II',
+                title: '假定條件「～たら」與逆接條件「～ても」',
+                patterns: ['普通形過去式 ＋ ら（如果…的話／…之後）', 'Vても / 形ても / Nでも（即使…也…）'],
+                tip: '「～たら」用途最廣，可用於純假設，也可用於「某事發生之後（如：到了車站打電話給我）」。',
+                examples: [
+                    { ruby: '<ruby>雨<rt>あめ</rt></ruby>が <ruby>降<rt>ふ</rt></ruby>ったら、<ruby>出<rt>で</rt></ruby>かけません。', plain: '雨が 降ったら、出かけません。', meaning: '如果下雨的話就不出門。' },
+                    { ruby: 'いくら <ruby>高<rt>たか</rt></ruby>くても、<ruby>買<rt>か</rt></ruby>います。', plain: 'いくら 高くても、買います。', meaning: '無論多貴都要買。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>駅<rt>えき</rt></ruby>に ＿＿＿＿＿、<ruby>電話<rt>でんわ</rt></ruby>を ください。（到了車站之後）',
+                    audio: '駅に 着いたら、電話を ください。',
+                    hint: '到了車站之後，請打電話給我。（着きます）',
+                    options: ['着くと', '着いたら', '着いても', '着くなら'],
+                    ans: 1,
+                    exp: '表示「某動作完成之後（請做另一件事）」，只能使用「～たら」（着きます ➔ 着いたら）。'
+                }
+            },
+
+            // --- 第3冊：進階 I (第 26 課 ～ 第 38 課) ---
+            {
+                lesson: 26, book: 3, bookName: '第3冊 進階I',
+                title: '說明狀況與委婉請求（～んです／～ていただけませんか）',
+                patterns: ['普通形 ＋ んです（因為…／怎麼了嗎？）', 'Vて いただけませんか（可以請您…嗎？）', '疑問詞 ＋ Vたら いいですか'],
+                tip: 'な形容詞與名詞現在肯定接「んです」時，要加「な」（如：暇なんです）。',
+                examples: [
+                    { ruby: 'どうしたんですか。――<ruby>頭<rt>あたま</rt></ruby>が <ruby>痛<rt>いた</rt></ruby>いんです。', plain: 'どうしたんですか。――頭が 痛いんです。', meaning: '怎麼了嗎？——因為我頭痛。' },
+                    { ruby: '<ruby>漢字<rt>かんじ</rt></ruby>の <ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>を <ruby>教<rt>おし</rt></ruby>えて いただけませんか。', plain: '漢字の 読み方を 教えて いただけませんか。', meaning: '可以請您教我這個漢字的念法嗎？' }
+                ],
+                quiz: {
+                    qRuby: 'A：どうしたんですか。 B：ええ、<ruby>昨日<rt>きのう</rt></ruby>から <ruby>熱<rt>ねつ</rt></ruby>が ＿＿＿＿＿。',
+                    audio: 'ええ、昨日から 熱が あるんです。',
+                    hint: '是啊，因為從昨天開始發燒。',
+                    options: ['あるんです', 'ありますんです', 'あってんです', 'あったんですか'],
+                    ans: 0,
+                    exp: '回答原因或說明狀況時，使用「動詞普通形 ＋ んです」：「あります」➔「あるんです」。'
+                }
+            },
+            {
+                lesson: 27, book: 3, bookName: '第3冊 進階I',
+                title: '動詞「可能形」與限定（～しか ～ません）',
+                patterns: ['N が 可能形動詞（會/能夠…）', '見えます / 聞こえます（自然看得到/聽得到）', 'N しか ～ません（只…）'],
+                tip: '可能形助詞要用「が」；一類動詞把字尾「う段」改「え段」＋ る（如：読む ➔ 読める）。',
+                examples: [
+                    { ruby: '<ruby>私<rt>わたし</rt></ruby>は <ruby>日本語<rt>にほんご</rt></ruby>が <ruby>少<rt>すこ</rt></ruby>し <ruby>話<rt>はな</rt></ruby>せます。', plain: '私は 日本語が 少し 話せます。', meaning: '我會說一點日文。' },
+                    { ruby: 'ひらがなしか <ruby>書<rt>か</rt></ruby>けません。', plain: 'ひらがなしか 書けません。', meaning: '我只會寫平假名。' }
+                ],
+                quiz: {
+                    qRuby: 'この <ruby>銀行<rt>ぎんこう</rt></ruby>で ドルが ＿＿＿＿＿。（換：換えます）',
+                    audio: 'この 銀行で ドルが 換えられます。',
+                    hint: '這家銀行可以換美金。',
+                    options: ['換えます', '換えられます', '換えて', '換えよう'],
+                    ans: 1,
+                    exp: '二類動詞「換えます」變可能形為去掉ます加「られます」➔「換えられます」。'
+                }
+            },
+            {
+                lesson: 28, book: 3, bookName: '第3冊 進階I',
+                title: '同時進行「～ながら」與並列理由「～し、～し」',
+                patterns: ['V1ます形（去ます）＋ ながら、V2（一邊…一邊…）', 'Vて います（反覆的習慣）', '普通形 し、普通形 し（又…又…）'],
+                tip: '「～ながら」前後兩個動作的主詞必須是同一人，且主要動作放在後面。',
+                examples: [
+                    { ruby: '<ruby>音楽<rt>おんがく</rt></ruby>を <ruby>聞<rt>き</rt></ruby>きながら <ruby>勉強<rt>べんきょう</rt></ruby>します。', plain: '音楽を 聞きながら 勉強します。', meaning: '一邊聽音樂一邊念書。' },
+                    { ruby: 'この <ruby>店<rt>みせ</rt></ruby>は <ruby>安<rt>やす</rt></ruby>いし、おいしいし、いつも <ruby>混<rt>こ</rt></ruby>んでいます。', plain: 'この 店は 安いし、おいしいし、いつも 混んでいます。', meaning: '這家店又便宜又好吃，總是很擠。' }
+                ],
+                quiz: {
+                    qRuby: 'テレビを ＿＿＿＿＿ ご<ruby>飯<rt>はん</rt></ruby>を <ruby>食<rt>た</rt></ruby>べます。（一邊看電視）',
+                    audio: 'テレビを 見ながら ご飯を 食べます。',
+                    hint: '一邊看電視一邊吃飯。',
+                    options: ['見て', '見る', '見ながら', '見た'],
+                    ans: 2,
+                    exp: '「～ながら」接在動詞ます形（去ます）後面：「見ます」➔「見ながら」。'
+                }
+            },
+            {
+                lesson: 29, book: 3, bookName: '第3冊 進階I',
+                title: '自動詞狀態「～ています」與遺憾語氣「～てしまいました」',
+                patterns: ['自動詞て います（眼前的結果狀態）', 'Vて しまいました（做完了／不小心做了…）'],
+                tip: '自動詞配合「が」（如：窓が 開いています＝窗戶開著）。',
+                examples: [
+                    { ruby: '<ruby>電卓<rt>でんたく</rt></ruby>が <ruby>壊<rt>こわ</rt></ruby>れて います。', plain: '電卓が 壊れて います。', meaning: '計算機壞掉了。' },
+                    { ruby: '<ruby>電車<rt>でんしゃ</rt></ruby>に <ruby>傘<rt>かさ</rt></ruby>を <ruby>忘<rt>わす</rt></ruby>れて しまいました。', plain: '電車に 傘を 忘れて しまいました。', meaning: '不小心把傘忘在電車上了。' }
+                ],
+                quiz: {
+                    qRuby: 'あ、<ruby>窓<rt>まど</rt></ruby>が ＿＿＿＿＿ よ。<ruby>閉<rt>し</rt></ruby>めましょうか。',
+                    audio: 'あ、窓が 開いています よ。閉めましょうか。',
+                    hint: '啊，窗戶開著喔。要關起來嗎？',
+                    options: ['開けています', '開いています', '開けます', '開きました'],
+                    ans: 1,
+                    exp: '描述眼前看到的自然結果狀態，要用「自動詞（開く）＋ ています」➔「開いています」。'
+                }
+            },
+            {
+                lesson: 30, book: 3, bookName: '第3冊 進階I',
+                title: '他動詞狀態「～てあります」與事前準備「～ておきます」',
+                patterns: ['（對象）が 他動詞て あります（刻意保持某狀態）', 'Vて おきます（事先做好準備／暫時保持原狀）'],
+                tip: '「～てあります」前方助詞常改用「が」，強調人為刻意準備後的狀態。',
+                examples: [
+                    { ruby: 'カレンダーに <ruby>予定<rt>よてい</rt></ruby>が <ruby>書<rt>か</rt></ruby>いて あります。', plain: 'カレンダーに 予定が 書いて あります。', meaning: '月曆上寫著行程。' },
+                    { ruby: '<ruby>旅行<rt>りょこう</rt></ruby>の <ruby>前<rt>まえ</rt></ruby>に <ruby>切符<rt>きっぷ</rt></ruby>を <ruby>買<rt>か</rt></ruby>って おきます。', plain: '旅行の 前に 切符を 買って おきます。', meaning: '旅行前先把車票買好。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>明日<rt>あした</rt></ruby> <ruby>会議<rt>かいぎ</rt></ruby>が ありますから、<ruby>資料<rt>しりょう</rt></ruby>を コピーして ＿＿＿＿＿。',
+                    audio: '明日 会議が ありますから、資料を コピーして おきます。',
+                    hint: '因為明天有會議，先把資料影印好。',
+                    options: ['あります', 'います', 'おきます', 'しまいます'],
+                    ans: 2,
+                    exp: '為了某目的而「事先做好準備」，使用句型「～ておきます」。'
+                }
+            },
+            {
+                lesson: 31, book: 3, bookName: '第3冊 進階I',
+                title: '動詞「意向形」與未來打算（～と思っています／～つもりです）',
+                patterns: ['意向形 ＋ と 思っています（我打算…）', 'V字典形 / Vない形 ＋ つもりです（打算…）', 'V字典形 / Nの ＋ 予定です（預定…）'],
+                tip: '意向形是「～ましょう」的普通形（如：行こう、食べよう、しよう、来よう）。',
+                examples: [
+                    { ruby: '<ruby>来年<rt>らいねん</rt></ruby> <ruby>日本<rt>にほん</rt></ruby>へ <ruby>行<rt>い</rt></ruby>こう と <ruby>思<rt>おも</rt></ruby>って います。', plain: '来年 日本へ 行こう と 思って います。', meaning: '我打算明年去日本。' },
+                    { ruby: '<ruby>明日<rt>あした</rt></ruby>は どこへも <ruby>行<rt>い</rt></ruby>かない つもりです。', plain: '明日は どこへも 行かない つもりです。', meaning: '明天我打算哪裡都不去。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>夏休<rt>なつやす</rt></ruby>みに <ruby>北海道<rt>ほっかいどう</rt></ruby>へ ＿＿＿＿＿ と <ruby>思<rt>おも</rt></ruby>って います。',
+                    audio: '夏休みに 北海道へ 行こう と 思って います。',
+                    hint: '暑假我打算去北海道。（行きます）',
+                    options: ['行く', '行って', '行こう', '行きます'],
+                    ans: 2,
+                    exp: '「～と思っています（我打算…）」前面必須接動詞意向形：「行きます」➔「行こう」。'
+                }
+            },
+            {
+                lesson: 32, book: 3, bookName: '第3冊 進階I',
+                title: '建議與推測（～たほうがいいです／～でしょう／～かもしれません）',
+                patterns: ['Vた ほうがいいです / Vない ほうがいいです（最好…）', '普通形 でしょう（應該吧）', '普通形 かもしれません（說不定…）'],
+                tip: '「～でしょう」確信度較高；「～かもしれません」表示機率約 50% 的不確定推測。',
+                examples: [
+                    { ruby: '<ruby>毎日<rt>まいにち</rt></ruby> <ruby>運動<rt>うんどう</rt></ruby>した ほうがいいです。', plain: '毎日 運動した ほうがいいです。', meaning: '最好每天運動。' },
+                    { ruby: '<ruby>会議<rt>かいぎ</rt></ruby>に <ruby>間<rt>ま</rt></ruby>に <ruby>合<rt>あ</rt></ruby>わない かもしれません。', plain: '会議に 間に 合わない かもしれません。', meaning: '說不定會趕不上會議。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>熱<rt>ねつ</rt></ruby>が ありますから、お<ruby>風呂<rt>ふろ</rt></ruby>に ＿＿＿＿＿ ほうがいいです。',
+                    audio: '熱が ありますから、お風呂に 入らない ほうがいいです。',
+                    hint: '因為發燒了，最好不要泡澡。（入ります）',
+                    options: ['入らない', '入らなかった', '入って', '入る'],
+                    ans: 0,
+                    exp: '建議對方「最好不要做某事」，使用「動詞ない形 ＋ ほうがいいです」。'
+                }
+            },
+            {
+                lesson: 33, book: 3, bookName: '第3冊 進階I',
+                title: '命令形・禁止形與引用傳達（～と書いてあります／～と伝えます）',
+                patterns: ['命令形（急げ！食べろ！）／ 禁止形（字典形＋な）', '～と 書いてあります / 読みます', '普通形 と 伝えていただけませんか'],
+                tip: '命令與禁止形語氣極強，日常多見於交通標誌、緊急避難或加油口號。',
+                examples: [
+                    { ruby: 'ここに <ruby>車<rt>くるま</rt></ruby>を <ruby>止<rt>と</rt></ruby>めるな。（禁止停車）', plain: 'ここに 車を 止めるな。', meaning: '不准在這裡停車。' },
+                    { ruby: '<ruby>田中<rt>たなか</rt></ruby>さんに <ruby>明日<rt>あした</rt></ruby> <ruby>休<rt>やす</rt></ruby>む と <ruby>伝<rt>つた</rt></ruby>えて いただけませんか。', plain: '田中さんに 明日 休む と 伝えて いただけませんか。', meaning: '可以請您轉告田中先生我明天請假嗎？' }
+                ],
+                quiz: {
+                    qRuby: 'ここは <ruby>駐車禁止<rt>ちゅうしゃきんし</rt></ruby>です。ここに <ruby>車<rt>くるま</rt></ruby>を ＿＿＿＿＿。',
+                    audio: 'ここに 車を 止めるな。',
+                    hint: '這裡禁止停車。不准在這裡停車！',
+                    options: ['止めるな', '止めろ', '止めて', '止めよう'],
+                    ans: 0,
+                    exp: '所有動詞的禁止形都是「字典形 ＋ な」：「止める」➔「止めるな」。'
+                }
+            },
+            {
+                lesson: 34, book: 3, bookName: '第3冊 進階I',
+                title: '依照指示・先後與附帶狀態（～とおりに／～あとで／～ないで）',
+                patterns: ['V辞書形 / Vた形 / Nの ＋ とおりに（按照…）', 'Vた形 / Nの ＋ あとで（在…之後）', 'Vないで、V2（不做V1而做V2）'],
+                tip: '「～ないで」表示在沒有做某動作的狀態下進行另一個動作（如：不加糖喝咖啡）。',
+                examples: [
+                    { ruby: '<ruby>私<rt>わたし</rt></ruby>が する とおりに やって ください。', plain: '私が する とおりに やって ください。', meaning: '請照著我做的方式做。' },
+                    { ruby: '<ruby>砂糖<rt>さとう</rt></ruby>を <ruby>入<rt>い</rt></ruby>れないで コーヒーを <ruby>飲<rt>の</rt></ruby>みます。', plain: '砂糖を 入れないで コーヒーを 飲みます。', meaning: '我不加糖直接喝咖啡。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>傘<rt>かさ</rt></ruby>を ＿＿＿＿＿ <ruby>出<rt>で</rt></ruby>かけて しまいました。（沒帶傘就出門了）',
+                    audio: '傘を 持たないで 出かけて しまいました。',
+                    hint: '沒帶傘就出門了。（持ちます）',
+                    options: ['持たなくて', '持たないで', '持ったあとで', '持つとおりに'],
+                    ans: 1,
+                    exp: '表示「沒做 A 動作就做 B 動作」，使用「動詞ない形 ＋ で」：「持たないで」。'
+                }
+            },
+            {
+                lesson: 35, book: 3, bookName: '第3冊 進階I',
+                title: '假定條件形「～ば」與話題承接「～なら」',
+                patterns: ['動詞條件形（え段＋ば）', 'い形（去い）＋ ければ ／ な形・N ＋ なら', '～ば ～ほど（越…越…）'],
+                tip: '「～なら」用來承接對方剛提到的話題，提出建議（如：去溫泉的話，推薦箱根）。',
+                examples: [
+                    { ruby: '<ruby>安<rt>やす</rt></ruby>ければ、<ruby>買<rt>か</rt></ruby>います。', plain: '安ければ、買います。', meaning: '如果便宜的話就買。' },
+                    { ruby: '<ruby>温泉<rt>おんせん</rt></ruby>なら、<ruby>箱根<rt>はこね</rt></ruby>が いいですよ。', plain: '温泉なら、箱根が いいですよ。', meaning: '如果是要去溫泉的話，箱根很不錯喔。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>駅<rt>えき</rt></ruby>に ＿＿＿＿＿、すぐ わかります。（只要到了車站就馬上知道）',
+                    audio: '駅に 行けば、すぐ わかります。',
+                    hint: '只要去到車站，馬上就會知道了。（行きます）',
+                    options: ['行けば', '行くば', '行ったらば', '行きれば'],
+                    ans: 0,
+                    exp: '一類動詞變條件形：字尾「う段」改「え段」加 ば：「行く」➔「行けば」。'
+                }
+            },
+            {
+                lesson: 36, book: 3, bookName: '第3冊 進階I',
+                title: '目的與能力・習慣變化（～ように／～ようになりました／～ようにしています）',
+                patterns: ['V辞書形 / Vない形 ＋ ように（為了達成某狀態）', 'V辞書形 / 可能形 ＋ ように なりました（變得能夠…）', 'V辞書形 / Vない形 ＋ ように しています（盡量做到…）'],
+                tip: '「～ように」前面通常接「無意志動詞」或「可能形」（如：聽得見、能通過）。',
+                examples: [
+                    { ruby: '<ruby>自転車<rt>じてんしゃ</rt></ruby>に <ruby>乗<rt>の</rt></ruby>れる ように なりました。', plain: '自転車に 乗れる ように なりました。', meaning: '變得會騎腳踏車了。' },
+                    { ruby: '<ruby>毎日<rt>まいにち</rt></ruby> <ruby>野菜<rt>やさい</rt></ruby>を <ruby>食<rt>た</rt></ruby>べる ように しています。', plain: '毎日 野菜を 食べる ように しています。', meaning: '我盡量每天吃蔬菜。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>日本語<rt>にほんご</rt></ruby>の <ruby>新聞<rt>しんぶん</rt></ruby>が <ruby>少<rt>すこ</rt></ruby>し ＿＿＿＿＿ ように なりました。',
+                    audio: '日本語の 新聞が 少し 読める ように なりました。',
+                    hint: '變得稍微看得懂日文報紙了。（読めます）',
+                    options: ['読む', '読める', '読んで', '読めない'],
+                    ans: 1,
+                    exp: '「～ようになりました」表示能力變化，前面接可能形「読める（看得懂）」。'
+                }
+            },
+            {
+                lesson: 37, book: 3, bookName: '第3冊 進階I',
+                title: '動詞「被動形」（受身表現與創作發明）',
+                patterns: ['（人）は （人）に 被動形動詞', '（人）は （人）に （物）を 被動形動詞', 'N は （人）によって 創作/發明されました'],
+                tip: '日文被動句常帶有「受害、困擾」的語氣（如：雨に 降られました＝被雨淋了）。',
+                examples: [
+                    { ruby: '<ruby>私<rt>わたし</rt></ruby>は <ruby>先生<rt>せんせい</rt></ruby>に <ruby>褒<rt>ほ</rt></ruby>められました。', plain: '私は 先生に 褒められました。', meaning: '我被老師稱讚了。' },
+                    { ruby: '<ruby>電話<rt>でんわ</rt></ruby>は ベルによって <ruby>発明<rt>はつめい</rt></ruby>されました。', plain: '電話は ベルによって 発明されました。', meaning: '電話是由貝爾發明的。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>電車<rt>でんしゃ</rt></ruby>の <ruby>中<rt>なか</rt></ruby>で <ruby>知<rt>し</rt></ruby>らない <ruby>人<rt>ひと</rt></ruby>に <ruby>足<rt>あし</rt></ruby>を ＿＿＿＿＿。',
+                    audio: '電車の 中で 知らない 人に 足を 踏まれました。',
+                    hint: '在電車裡被不認識的人踩了腳。（踏みます）',
+                    options: ['踏みました', '踏まれました', '踏ませました', '踏んでくれました'],
+                    ans: 1,
+                    exp: '一類動詞「踏みます」變被動形為「あ段＋れます」➔「踏まれました（被踩了）」。'
+                }
+            },
+            {
+                lesson: 38, book: 3, bookName: '第3冊 進階I',
+                title: '動詞名詞化「～の」（～のは／～のが／～のを）',
+                patterns: ['V普通形 の は 形容詞 です', 'V普通形 の が 好き / 上手 / 速い です', 'V普通形 の を 忘れました'],
+                tip: '當後面出現「忘れます（忘記）、知っています（知道）」等動詞時，名詞化只能用「の」，不可用「こと」。',
+                examples: [
+                    { ruby: '<ruby>絵<rt>え</rt></ruby>を <ruby>描<rt>か</rt></ruby>く のは <ruby>楽<rt>たの</rt></ruby>しいです。', plain: '絵を 描く のは 楽しいです。', meaning: '畫畫很快樂。' },
+                    { ruby: '<ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>を <ruby>買<rt>か</rt></ruby>う のを <ruby>忘<rt>わす</rt></ruby>れました。', plain: '牛乳を 買う のを 忘れました。', meaning: '我忘了買牛奶。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>窓<rt>まど</rt></ruby>を ＿＿＿＿＿ のを <ruby>忘<rt>わす</rt></ruby>れて、<ruby>出<rt>で</rt></ruby>かけて しまいました。',
+                    audio: '窓を 閉める のを 忘れて、出かけて しまいました。',
+                    hint: '忘了關窗戶就出門了。（閉めます）',
+                    options: ['閉めて', '閉める', '閉めた', '閉めます'],
+                    ans: 1,
+                    exp: '表示「忘了去做某事（還沒做）」，使用「動詞字典形 ＋ のを 忘れました」。'
+                }
+            },
+
+            // --- 第4冊：進階 II (第 39 課 ～ 第 50 課) ---
+            {
+                lesson: 39, book: 4, bookName: '第4冊 進階II',
+                title: '原因理由「～て／～ので」',
+                patterns: ['Vて / い形くて / な形で、結果（情感・生理反應）', 'N で、自然災害/事故 原因', '普通形 ので、原因理由（客觀委婉）'],
+                tip: '「～て」後面不可接意志表現（如：請做…、打算…）；「～ので」語氣比「から」更客觀委婉。',
+                examples: [
+                    { ruby: 'ニュースを <ruby>聞<rt>き</rt></ruby>いて、びっくりしました。', plain: 'ニュースを 聞いて、びっくりしました。', meaning: '聽到新聞嚇了一跳。' },
+                    { ruby: '<ruby>用事<rt>ようじ</rt></ruby>が ある ので、お<ruby>先<rt>さき</rt></ruby>に <ruby>失礼<rt>しつれい</rt></ruby>します。', plain: '用事が ある ので、お先に 失礼します。', meaning: '因為有事，我先告辭了。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>台風<rt>たいふう</rt></ruby> ＿＿＿＿＿、<ruby>電車<rt>でんしゃ</rt></ruby>が <ruby>止<rt>と</rt></ruby>まりました。',
+                    audio: '台風で、電車が 止まりました。',
+                    hint: '因為颱風，電車停駛了。',
+                    options: ['に', 'で', 'を', 'から'],
+                    ans: 1,
+                    exp: '自然災害、事故或生病等名詞造成某種結果時，使用原因助詞「で」（台風で）。'
+                }
+            },
+            {
+                lesson: 40, book: 4, bookName: '第4冊 進階II',
+                title: '疑問詞子句「～か」與嘗試「～てみます」',
+                patterns: ['疑問詞 ＋ 普通形 か、動詞', '普通形 か どうか、動詞（是否…）', 'Vて みます（試著做做看…）'],
+                tip: '嵌入「か」子句中的な形容詞與名詞，現在肯定要去掉「だ」（如：どこが 便利か）。',
+                examples: [
+                    { ruby: '<ruby>会議<rt>かいぎ</rt></ruby>が <ruby>何時<rt>なんじ</rt></ruby>に <ruby>終<rt>お</rt></ruby>わる か、わかりません。', plain: '会議が 何時に 終わる か、わかりません。', meaning: '不知道會議幾點結束。' },
+                    { ruby: 'この <ruby>靴<rt>くつ</rt></ruby>を <ruby>履<rt>は</rt></ruby>いて みても いいですか。', plain: 'この 靴を 履いて みても いいですか。', meaning: '我可以試穿看看這雙鞋子嗎？' }
+                ],
+                quiz: {
+                    qRuby: 'おいしそうですから、ちょっと <ruby>食<rt>た</rt></ruby>べて ＿＿＿＿＿。',
+                    audio: 'おいしそうですから、ちょっと 食べて みます。',
+                    hint: '看起來很好吃，所以稍微吃吃看。',
+                    options: ['おきます', 'みます', 'あります', 'しまいます'],
+                    ans: 1,
+                    exp: '表示「嘗試做某事」，使用「動詞て形 ＋ みます」。'
+                }
+            },
+            {
+                lesson: 41, book: 4, bookName: '第4冊 進階II',
+                title: '授受動詞的敬語表現（いただきます・くださいます・やります）',
+                patterns: ['（尊長）に N を いただきます ／ Vて いただきます', '（尊長）が N を くださいます ／ Vて くださいます', '（動植物/晚輩）に N を やります ／ Vて やります'],
+                tip: '「いただきます」是 もらいます 的謙讓語；「くださいます」是 くれます 的尊敬語。',
+                examples: [
+                    { ruby: '<ruby>部長<rt>ぶちょう</rt></ruby>に お<ruby>土産<rt>みやげ</rt></ruby>を いただきました。', plain: '部長に お土産を いただきました。', meaning: '從部長那裡收到了伴手禮。' },
+                    { ruby: '<ruby>先生<rt>せんせい</rt></ruby>が <ruby>作文<rt>さくぶん</rt></ruby>を <ruby>直<rt>なお</rt></ruby>して くださいました。', plain: '先生が 作文を 直して くださいました。', meaning: '老師幫我修改了作文。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>社長<rt>しゃちょう</rt></ruby>が <ruby>私<rt>わたし</rt></ruby>に <ruby>本<rt>ほん</rt></ruby>を ＿＿＿＿＿。',
+                    audio: '社長が 私に 本を くださいました。',
+                    hint: '社長送了我一本書。（主詞為社長が）',
+                    options: ['いただきました', 'くださいました', 'さしあげました', 'やりました'],
+                    ans: 1,
+                    exp: '尊長（社長が）主動給「我」東西時，要用 くれます 的尊敬語「くださいました」。'
+                }
+            },
+            {
+                lesson: 42, book: 4, bookName: '第4冊 進階II',
+                title: '目的與用途（～ために／～のに）',
+                patterns: ['V辞書形 / Nの ＋ ために（為了…目標/利益）', 'V辞書形 / N ＋ のに 使います / 便利です（用於…）'],
+                tip: '「～ために」前後主詞必須相同，且前面接意志動詞；「～のに」常用於說明工具或物品的用途。',
+                examples: [
+                    { ruby: '<ruby>将来<rt>しょうらい</rt></ruby> <ruby>自分<rt>じぶん</rt></ruby>の <ruby>店<rt>みせ</rt></ruby>を <ruby>持<rt>も</rt></ruby>つ ために、<ruby>貯金<rt>ちょきん</rt></ruby>して います。', plain: '将来 自分の 店を 持つ ために、貯金して います。', meaning: '為了將來擁有自己的店，正在存錢。' },
+                    { ruby: 'この はさみは <ruby>花<rt>はな</rt></ruby>を <ruby>切<rt>き</rt></ruby>る のに <ruby>使<rt>つか</rt></ruby>います。', plain: 'この はさみは 花を 切る のに 使います。', meaning: '這把剪刀是用來剪花的。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>家族<rt>かぞく</rt></ruby> ＿＿＿＿＿、<ruby>毎日<rt>まいにち</rt></ruby> <ruby>一生懸命<rt>いっしょうけんめい</rt></ruby> <ruby>働<rt>はたら</rt></ruby>きます。',
+                    audio: '家族の ために、毎日 一生懸命 働きます。',
+                    hint: '為了家人，每天拚命工作。',
+                    options: ['ために', 'の ために', 'のに', 'ように'],
+                    ans: 1,
+                    exp: '名詞接「ために」時，中間必須加上「の」➔「家族の ために」。'
+                }
+            },
+            {
+                lesson: 43, book: 4, bookName: '第4冊 進階II',
+                title: '視覺外觀與即將發生「～そうです」（樣態）',
+                patterns: ['Vます形（去ます）＋ そうです（快要…了）', 'い形（去い）/ な形 ＋ そうです（看起來很…）', 'Vて 来ます（去去就回）'],
+                tip: '樣態的「いい」變「よさそうです」；「ない」變「なさそうです」。',
+                examples: [
+                    { ruby: '<ruby>今<rt>いま</rt></ruby>にも <ruby>雨<rt>あめ</rt></ruby>が <ruby>降<rt>ふ</rt></ruby>り そうです。', plain: '今にも 雨が 降り そうです。', meaning: '眼看馬上就要下雨了。' },
+                    { ruby: 'この ケーキは とても おいし そうです。', plain: 'この ケーキは とても おいし そうです。', meaning: '這個蛋糕看起來非常好吃。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>荷物<rt>にもつ</rt></ruby>が <ruby>多<rt>おお</rt></ruby>くて、ボタンが ＿＿＿＿＿ そうです。（快掉了：取れます）',
+                    audio: '荷物が 多くて、ボタンが 取れ そうです。',
+                    hint: '行李太多，鈕扣看起來快掉了。',
+                    options: ['取れる', '取れ', '取れた', '取って'],
+                    ans: 1,
+                    exp: '樣態「～そうです」接在動詞ます形（去ます）後面：「取れます」➔「取れそうです」。'
+                }
+            },
+            {
+                lesson: 44, book: 4, bookName: '第4冊 進階II',
+                title: '過度「～すぎます」與難易「～やすい／～にくい」',
+                patterns: ['Vます形 / い形（去い） / な形 ＋ すぎます（太過…）', 'Vます形（去ます）＋ やすい / にくい（容易… / 難以…）', '～く / ～に します（人為改變狀態）'],
+                tip: '「～やすい / ～にくい」變化規則與「い形容詞」完全相同。',
+                examples: [
+                    { ruby: 'きのう お<ruby>酒<rt>さけ</rt></ruby>を <ruby>飲<rt>の</rt></ruby>み すぎました。', plain: 'きのう お酒を 飲み すぎました。', meaning: '昨天酒喝太多了。' },
+                    { ruby: 'この ペンは とても <ruby>書<rt>か</rt></ruby>き やすいです。', plain: 'この ペンは とても 書き やすいです。', meaning: '這支筆非常容易寫。' }
+                ],
+                quiz: {
+                    qRuby: 'この <ruby>漢字<rt>かんじ</rt></ruby>は <ruby>画数<rt>かくすう</rt></ruby>が <ruby>多<rt>おお</rt></ruby>くて、＿＿＿＿＿ にくいです。（難記：覚えます）',
+                    audio: 'この 漢字は 画数が 多くて、覚え にくいです。',
+                    hint: '這個漢字筆畫很多，很難記住。',
+                    options: ['覚える', '覚え', '覚えた', '覚えて'],
+                    ans: 1,
+                    exp: '「～やすい / ～にくい」接在動詞ます形（去ます）後面：「覚えます」➔「覚えにくい」。'
+                }
+            },
+            {
+                lesson: 45, book: 4, bookName: '第4冊 進階II',
+                title: '特定場合「～ばあいは」與逆接遺憾「～のに」',
+                patterns: ['V辞書形 / Vた形 / Vない形 / Nの ＋ ばあいは（万一…的場合）', '普通形 のに（明明…卻…）'],
+                tip: '「～のに」帶有說話者「不滿、意外、遺憾」的情緒；な形容詞與名詞接「のに」要加「な」。',
+                examples: [
+                    { ruby: '<ruby>火事<rt>かじ</rt></ruby>の ばあいは、エレベーターを <ruby>使<rt>つか</rt></ruby>わないで ください。', plain: '火事の ばあいは、エレベーターを 使わないで ください。', meaning: '發生火災的情況下，請不要搭乘電梯。' },
+                    { ruby: '<ruby>約束<rt>やくそく</rt></ruby>した のに、<ruby>彼女<rt>かのじょ</rt></ruby>は <ruby>来<rt>こ</rt></ruby>ませんでした。', plain: '約束した のに、彼女は 来ませんでした。', meaning: '明明約好了，她卻沒有來。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>日曜日<rt>にちようび</rt></ruby> ＿＿＿＿＿、<ruby>仕事<rt>しごと</rt></ruby>を しなければ なりません。（明明是星期天）',
+                    audio: '日曜日 なのに、仕事を しなければ なりません。',
+                    hint: '明明是星期天，卻必須工作。',
+                    options: ['のに', 'なのに', 'だのに', 'でのに'],
+                    ans: 1,
+                    exp: '名詞與な形容詞接「のに」時，現在肯定必須加上「な」➔「日曜日 なのに」。'
+                }
+            },
+            {
+                lesson: 46, book: 4, bookName: '第4冊 進階II',
+                title: '動作時間點「～ところです」與剛完成「～たばかりです」',
+                patterns: ['V辞書形 ところです（正要開始…）', 'Vて いる ところです（正在進行…）', 'Vた ところです（剛剛才做完…）', 'Vた ばかりです（剛…沒多久，主觀感覺）'],
+                tip: '「～たばかり」強調主觀覺得時間很短（如：上個月剛來日本），可當作な形容詞接名詞。',
+                examples: [
+                    { ruby: 'これから <ruby>昼<rt>ひる</rt></ruby>ご<ruby>飯<rt>はん</rt></ruby>を <ruby>食<rt>た</rt></ruby>べる ところです。', plain: 'これから 昼ご飯を 食べる ところです。', meaning: '現在正要吃午餐。' },
+                    { ruby: '<ruby>先月<rt>せんげつ</rt></ruby> <ruby>日本<rt>にほん</rt></ruby>へ <ruby>来<rt>き</rt></ruby>た ばかりです。', plain: '先月 日本へ 来た ばかりです。', meaning: '上個月剛來日本。' }
+                ],
+                quiz: {
+                    qRuby: 'バスは 5<ruby>分<rt>ふん</rt></ruby>まえに <ruby>出<rt>で</rt></ruby>た ＿＿＿＿＿ です。',
+                    audio: 'バスは 5分まえに 出た ところ です。',
+                    hint: '公車 5 分鐘前剛剛才開走。',
+                    options: ['ところ', 'あと', 'まえ', 'ばかりが'],
+                    ans: 0,
+                    exp: '「5分鐘前剛剛才發生」，強調客觀時間點上的剛完成，使用「動詞た形 ＋ ところです」。'
+                }
+            },
+            {
+                lesson: 47, book: 4, bookName: '第4冊 進階II',
+                title: '傳聞「～そうです」與根據推量「～らしいです」',
+                patterns: ['普通形 そうです（聽說…）', '普通形 らしいです（好像…／據說…）', '（五感）が します（聞到/聽到/感覺到…）'],
+                tip: '傳聞「～そうです」前面接「普通形」（與第43課樣態接ます形/去い不同，要特別區分！）。',
+                examples: [
+                    { ruby: '<ruby>天気予報<rt>てんきよほう</rt></ruby>に よると、<ruby>明日<rt>あした</rt></ruby>は <ruby>雪<rt>ゆき</rt></ruby>が <ruby>降<rt>ふ</rt></ruby>る そうです。', plain: '天気予報に よると、明日は 雪が 降る そうです。', meaning: '根據氣象預報，聽說明天會下雪。' },
+                    { ruby: '変な <ruby>音<rt>おと</rt></ruby>が しますね。', plain: '変な 音が しますね。', meaning: '有奇怪的聲音呢。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>新聞<rt>しんぶん</rt></ruby>に よると、その <ruby>映画<rt>えいが</rt></ruby>は とても ＿＿＿＿＿ そうです。（聽說很有趣）',
+                    audio: '新聞に よると、その 映画は とても おもしろい そうです。',
+                    hint: '根據報紙報導，聽說那部電影非常有趣。',
+                    options: ['おもしろ', 'おもしろい', 'おもしろかった', 'おもしろく'],
+                    ans: 1,
+                    exp: '傳聞「～そうです」前面接普通形，い形容詞保留字尾「い」➔「おもしろいそうです」。'
+                }
+            },
+            {
+                lesson: 48, book: 4, bookName: '第4冊 進階II',
+                title: '動詞「使役形」（讓/叫別人做某事）',
+                patterns: ['（尊長）は （晚輩）を 自動詞使役形', '（尊長）は （晚輩）に （物）を 他動詞使役形', '使役形て いただけませんか（請允許我做…）'],
+                tip: '一類動詞變使役形：把「う段」改「あ段」＋ せる（如：行く ➔ 行かせる）。',
+                examples: [
+                    { ruby: '<ruby>部長<rt>ぶちょう</rt></ruby>は <ruby>鈴木<rt>すずき</rt></ruby>さんを <ruby>大阪<rt>おおさか</rt></ruby>へ <ruby>出張<rt>しゅっちょう</rt></ruby>させました。', plain: '部長は 鈴木さんを 大阪へ 出張させました。', meaning: '部長派鈴木先生去大阪出差。' },
+                    { ruby: '<ruby>熱<rt>ねつ</rt></ruby>が ある ので、<ruby>早退<rt>そうたい</rt></ruby>させて いただけませんか。', plain: '熱が ある ので、早退させて いただけませんか。', meaning: '因為發燒了，可以請您允許我早退嗎？' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>母<rt>はは</rt></ruby>は <ruby>毎日<rt>まいにち</rt></ruby> <ruby>子供<rt>こども</rt></ruby>に <ruby>野菜<rt>やさい</rt></ruby>を ＿＿＿＿＿。（讓小孩吃蔬菜：食べます）',
+                    audio: '母は 毎日 子供に 野菜を 食べさせます。',
+                    hint: '媽媽每天讓小孩吃蔬菜。',
+                    options: ['食べられます', '食べさせます', '食べます', '食べてあげます'],
+                    ans: 1,
+                    exp: '二類動詞「食べます」變使役形為去掉ます加「させます」➔「食べさせます」。'
+                }
+            },
+            {
+                lesson: 49, book: 4, bookName: '第4冊 進階II',
+                title: '敬語（一）：尊敬語（抬高對方動作）',
+                patterns: ['特殊尊敬動詞（いらっしゃる・おっしゃる・召し上がる・ご覧になる・なさる）', 'お ＋ Vます形（去ます）＋ に なります', '動詞被動形（作為一般尊敬語）'],
+                tip: '尊敬語絕對不可用於「自己或我方家人」的動作。',
+                examples: [
+                    { ruby: '<ruby>部長<rt>ぶちょう</rt></ruby>は もう <ruby>会社<rt>かいしゃ</rt></ruby>に いらっしゃいますか。', plain: '部長は もう 会社に いらっしゃいますか。', meaning: '部長已經在公司了嗎？' },
+                    { ruby: '<ruby>社長<rt>しゃちょう</rt></ruby>は もう お<ruby>帰<rt>かえ</rt></ruby>り に なりました。', plain: '社長は もう お帰り に なりました。', meaning: '社長已經回去了。' }
+                ],
+                quiz: {
+                    qRuby: '<ruby>先生<rt>せんせい</rt></ruby>は もう その <ruby>本<rt>ほん</rt></ruby>を ＿＿＿＿＿ か。（看了嗎：見ます的尊敬語）',
+                    audio: '先生は もう その 本を ご覧に なりました か。',
+                    hint: '老師已經看過那本書了嗎？',
+                    options: ['拝見しました', 'ご覧に なりました', 'お目にかかりました', '伺いました'],
+                    ans: 1,
+                    exp: '「見ます（看）」的特殊尊敬語是「ご覧になります」；「拝見します」則是謙讓語。'
+                }
+            },
+            {
+                lesson: 50, book: 4, bookName: '第4冊 進階II',
+                title: '敬語（二）：謙讓語（壓低自己以示尊敬）',
+                patterns: ['特殊謙讓動詞（まいる・おる・いたす・申す・拝見する・伺う・お目にかかる）', 'お（ご）＋ Vます形（去ます）＋ します'],
+                tip: '謙讓語用於「自己的動作，且該動作涉及對方（或向對方報告）」時使用。',
+                examples: [
+                    { ruby: '<ruby>私<rt>わたし</rt></ruby>が お<ruby>荷物<rt>にもつ</rt></ruby>を お<ruby>持<rt>も</rt></ruby>ち します。', plain: '私が お荷物を お持ち します。', meaning: '我來幫您拿行李。' },
+                    { ruby: '<ruby>明日<rt>あした</rt></ruby> 10<ruby>時<rt>じ</rt></ruby>に <ruby>そちらへ<rt></rt></ruby> <ruby>伺<rt>うかが</rt></ruby>います。', plain: '明日 10時に そちらへ 伺います。', meaning: '明天 10 點我會去拜訪您。' }
+                ],
+                quiz: {
+                    qRuby: 'ミラーと ＿＿＿＿＿。どうぞ よろしく お<ruby>願<rt>ねが</rt></ruby>いします。（我叫米勒：言います的謙讓語）',
+                    audio: 'ミラーと 申します。どうぞ よろしく お願いします。',
+                    hint: '我姓米勒（自謙說法），請多多指教。',
+                    options: ['おっしゃいます', '申します', 'いらっしゃいます', 'なさいます'],
+                    ans: 1,
+                    exp: '自我介紹「我叫…」時，使用「言います」的謙讓語「申します（もうします）」。'
+                }
+            }
+        ];
+
+        // ==========================================
+        // 2. 全域狀態管理
+        // ==========================================
+        let state = {
+            startLesson: 1,
+            endLesson: 50,
+            activePreset: 'all',
+            currentTab: 'explorer',
+            showFurigana: true,
+            speechRate: 0.95,
+            // 總覽模式狀態
+            starredLessons: new Set([11, 14, 24, 27, 41, 49, 50]), // 預設標記幾個重要關鍵課次
+            filterStarredOnly: false,
+            expandedLessons: new Set([1, 2, 3]), // 預設展開前幾課
+            // 翻卡模式狀態
+            fcDeck: [],
+            fcIndex: 0,
+            fcFlipped: false,
+            fcUnmasteredOnly: false,
+            reviewLessons: new Set([11, 29, 30, 37, 49, 50]),
+            // 測驗模式狀態
+            quizLength: 10,
+            quizQuestions: [],
+            quizIndex: 0,
+            quizScore: 0,
+            quizWrongList: [],
+            quizAnswered: false
+        };
+
+        // ==========================================
+        // 3. 語音朗讀與振假名工具
+        // ==========================================
+        let toastTimer = null;
+
+        function showToast(msg, icon = '🔊') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        function speakJapanese(text, btnElement = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('您的瀏覽器不支援語音朗讀功能', '⚠️');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            document.querySelectorAll('.speaking-btn').forEach(el => el.classList.remove('speaking-btn'));
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ja-JP';
+            utterance.rate = state.speechRate;
+
+            const voices = window.speechSynthesis.getVoices();
+            const jaVoice = voices.find(v => v.lang.includes('ja') && (v.name.includes('Google') || v.name.includes('Kyoko') || v.name.includes('Otoya'))) 
+                         || voices.find(v => v.lang.includes('ja'));
+            if (jaVoice) utterance.voice = jaVoice;
+
+            if (btnElement) btnElement.classList.add('speaking-btn');
+            showToast(`朗讀中：${text}`, '🔊');
+
+            utterance.onend = () => { if (btnElement) btnElement.classList.remove('speaking-btn'); };
+            utterance.onerror = () => { if (btnElement) btnElement.classList.remove('speaking-btn'); };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        function toggleSpeechRate() {
+            const label = document.getElementById('speed-label');
+            if (state.speechRate === 0.95) {
+                state.speechRate = 0.68;
+                label.textContent = '語速：慢速(0.7x)';
+                showToast('已切換為慢速清晰發音', '🐢');
+            } else {
+                state.speechRate = 0.95;
+                label.textContent = '語速：正常';
+                showToast('已恢復正常自然語速', '⚡');
+            }
+        }
+
+        function toggleFurigana() {
+            state.showFurigana = !state.showFurigana;
+            const label = document.getElementById('furigana-label');
+            const btn = document.getElementById('furigana-toggle-btn');
+
+            if (state.showFurigana) {
+                document.body.classList.remove('hide-furigana');
+                label.textContent = '振假名：顯示';
+                btn.classList.replace('bg-morandi-surface', 'bg-morandi-blue');
+                btn.classList.replace('text-morandi-text', 'text-white');
+            } else {
+                document.body.classList.add('hide-furigana');
+                label.textContent = '振假名：隱藏';
+                btn.classList.replace('bg-morandi-blue', 'bg-morandi-surface');
+                btn.classList.replace('text-white', 'text-morandi-text');
+            }
+        }
+
+        // ==========================================
+        // 4. 範圍選擇器核心邏輯 (任意冊別 & 起訖課數)
+        // ==========================================
+        function initRangeDropdowns() {
+            const startSel = document.getElementById('start-lesson-select');
+            const endSel = document.getElementById('end-lesson-select');
+            
+            const optionsHtml = lessonsDatabase.map(item => 
+                `<option value="${item.lesson}">第 ${item.lesson} 課（第${item.book}冊）</option>`
+            ).join('');
+
+            startSel.innerHTML = optionsHtml;
+            endSel.innerHTML = optionsHtml;
+            startSel.value = state.startLesson;
+            endSel.value = state.endLesson;
+        }
+
+        function getScopedLessons() {
+            return lessonsDatabase.filter(
+                item => item.lesson >= state.startLesson && item.lesson <= state.endLesson
+            );
+        }
+
+        function setBookPreset(start, end, presetKey) {
+            state.startLesson = start;
+            state.endLesson = end;
+            state.activePreset = presetKey;
+
+            document.getElementById('start-lesson-select').value = start;
+            document.getElementById('end-lesson-select').value = end;
+
+            updatePresetButtonsUI();
+            onScopeUpdated();
+        }
+
+        function onCustomRangeChange() {
+            let s = parseInt(document.getElementById('start-lesson-select').value, 10);
+            let e = parseInt(document.getElementById('end-lesson-select').value, 10);
+
+            // 若起始課數大於結束課數，自動對調確保有效範圍
+            if (s > e) {
+                const temp = s;
+                s = e;
+                e = temp;
+                document.getElementById('start-lesson-select').value = s;
+                document.getElementById('end-lesson-select').value = e;
+            }
+
+            state.startLesson = s;
+            state.endLesson = e;
+
+            // 判斷是否剛好符合某個預設冊別
+            if (s === 1 && e === 50) state.activePreset = 'all';
+            else if (s === 1 && e === 13) state.activePreset = 'b1';
+            else if (s === 14 && e === 25) state.activePreset = 'b2';
+            else if (s === 26 && e === 38) state.activePreset = 'b3';
+            else if (s === 39 && e === 50) state.activePreset = 'b4';
+            else state.activePreset = 'custom';
+
+            updatePresetButtonsUI();
+            onScopeUpdated();
+        }
+
+        function updatePresetButtonsUI() {
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.className = 'preset-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-morandi-bg text-morandi-text hover:bg-morandi-surface transition';
+            });
+            if (state.activePreset !== 'custom') {
+                const activeBtn = document.getElementById(`preset-${state.activePreset}`);
+                if (activeBtn) {
+                    activeBtn.className = 'preset-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-morandi-blue text-white transition';
+                }
+            }
+        }
+
+        function onScopeUpdated() {
+            const scoped = getScopedLessons();
+            const count = scoped.length;
+            const scopeLabel = state.startLesson === state.endLesson 
+                ? `第 ${state.startLesson} 課` 
+                : `第 ${state.startLesson}〜${state.endLesson} 課`;
+
+            document.getElementById('selected-count-pill').textContent = `共 ${count} 課`;
+            document.getElementById('header-scope-badge').textContent = scopeLabel;
+            document.getElementById('fc-scope-label').textContent = `範圍：${scopeLabel}`;
+            document.getElementById('quiz-scope-badge').textContent = `範圍：${scopeLabel}`;
+
+            // 若選擇範圍較小（<= 6課），自動全部展開方便閱讀
+            if (count <= 6) {
+                scoped.forEach(item => state.expandedLessons.add(item.lesson));
+            }
+
+            // 同步更新三大模式
+            renderExplorer();
+            rebuildFlashcardDeck();
+            startQuiz(false);
+        }
+
+        // ==========================================
+        // 5. 分頁切換控制
+        // ==========================================
+        function switchTab(tabName) {
+            state.currentTab = tabName;
+            ['explorer', 'flashcards', 'quiz'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-white', 'text-morandi-blueDark', 'shadow-2xs');
+                btn.classList.add('text-morandi-muted');
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-white', 'text-morandi-blueDark', 'shadow-2xs');
+            activeBtn.classList.remove('text-morandi-muted');
+        }
+
+        // ==========================================
+        // 6. 模式一：課次文法與例句總覽
+        // ==========================================
+        function toggleStarLesson(event, lessonNum) {
+            event.stopPropagation();
+            if (state.starredLessons.has(lessonNum)) {
+                state.starredLessons.delete(lessonNum);
+            } else {
+                state.starredLessons.add(lessonNum);
+            }
+            renderExplorer();
+        }
+
+        function toggleStarredFilter() {
+            state.filterStarredOnly = !state.filterStarredOnly;
+            const btn = document.getElementById('star-filter-btn');
+            if (state.filterStarredOnly) {
+                btn.className = 'px-3.5 py-2 rounded-xl text-xs font-medium bg-morandi-mauve text-white transition flex items-center gap-1.5';
+            } else {
+                btn.className = 'px-3.5 py-2 rounded-xl text-xs font-medium bg-morandi-bg border border-morandi-sand text-morandi-text hover:bg-morandi-surface transition flex items-center gap-1.5';
+            }
+            renderExplorer();
+        }
+
+        function toggleLessonCard(lessonNum) {
+            if (state.expandedLessons.has(lessonNum)) {
+                state.expandedLessons.delete(lessonNum);
+            } else {
+                state.expandedLessons.add(lessonNum);
+            }
+            renderExplorer();
+        }
+
+        function toggleAllLessonsExpand() {
+            const scoped = getScopedLessons();
+            const allExpanded = scoped.every(item => state.expandedLessons.has(item.lesson));
+            if (allExpanded) {
+                scoped.forEach(item => state.expandedLessons.delete(item.lesson));
+            } else {
+                scoped.forEach(item => state.expandedLessons.add(item.lesson));
+            }
+            renderExplorer();
+        }
+
+        function getBookBadgeStyle(book) {
+            switch (book) {
+                case 1: return 'bg-morandi-blueLight text-morandi-blueDark';
+                case 2: return 'bg-morandi-sageLight text-morandi-sageDark';
+                case 3: return 'bg-morandi-mauveLight text-morandi-mauve';
+                case 4: return 'bg-morandi-surface text-morandi-text';
+                default: return 'bg-morandi-bg text-morandi-muted';
+            }
+        }
+
+        function renderExplorer() {
+            const scoped = getScopedLessons();
+            const keyword = document.getElementById('grammar-search-input').value.trim().toLowerCase();
+            
+            // 更新星號數量統計（限當前範圍）
+            const starredInScope = scoped.filter(l => state.starredLessons.has(l.lesson)).length;
+            document.getElementById('starred-count-badge').textContent = starredInScope;
+
+            let filtered = scoped;
+            if (state.filterStarredOnly) {
+                filtered = filtered.filter(l => state.starredLessons.has(l.lesson));
+            }
+            if (keyword) {
+                filtered = filtered.filter(l => {
+                    const matchTitle = l.title.toLowerCase().includes(keyword);
+                    const matchTip = l.tip.toLowerCase().includes(keyword);
+                    const matchPatterns = l.patterns.some(p => p.toLowerCase().includes(keyword));
+                    const matchEx = l.examples.some(e => e.plain.toLowerCase().includes(keyword) || e.meaning.toLowerCase().includes(keyword));
+                    return matchTitle || matchTip || matchPatterns || matchEx || `第${l.lesson}課`.includes(keyword);
+                });
+            }
+
+            const container = document.getElementById('explorer-list');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-10 text-center border border-morandi-sand">
+                        <div class="text-3xl mb-2">📭</div>
+                        <p class="text-sm font-medium text-morandi-text">在目前選擇的課數範圍內，找不到符合條件的文法項目。</p>
+                        <p class="text-xs text-morandi-muted mt-1">請嘗試清除搜尋關鍵字，或擴大上方課數選擇範圍。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isExpanded = state.expandedLessons.has(item.lesson) || keyword.length > 0;
+                const isStarred = state.starredLessons.has(item.lesson);
+
+                return `
+                <div class="bg-white rounded-3xl border border-morandi-sand overflow-hidden transition-all">
+                    <!-- 課次標頭 (點擊可展開/收合) -->
+                    <div onclick="toggleLessonCard(${item.lesson})"
+                        class="p-4 sm:p-5 cursor-pointer hover:bg-morandi-bg/50 transition flex items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                            <span class="px-2.5 py-1 rounded-xl text-xs font-bold ${getBookBadgeStyle(item.book)}">
+                                第 ${item.lesson} 課
+                            </span>
+                            <span class="text-[11px] text-morandi-muted hidden sm:inline">${item.bookName}</span>
+                            <h3 class="text-sm sm:text-base font-bold text-morandi-text">${item.title}</h3>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="toggleStarLesson(event, ${item.lesson})" title="標記為重點複習"
+                                class="w-8 h-8 rounded-xl flex items-center justify-center transition ${isStarred ? 'bg-morandi-mauveLight text-morandi-mauve' : 'bg-morandi-bg text-morandi-muted hover:text-morandi-text'}">
+                                ${isStarred ? '⭐' : '☆'}
+                            </button>
+                            <span class="w-7 h-7 rounded-lg bg-morandi-bg text-morandi-muted flex items-center justify-center text-xs transition-transform ${isExpanded ? 'rotate-180' : ''}">
+                                ▼
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 展開後的句型公式、解析與例句 -->
+                    ${isExpanded ? `
+                        <div class="px-4 sm:px-6 pb-5 pt-2 border-t border-morandi-sand/60 space-y-4 bg-morandi-bg/25">
+                            <!-- 核心句型公式膠囊 -->
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${item.patterns.map(pat => `
+                                    <span class="px-3 py-1 rounded-lg text-xs font-jp font-medium bg-white border border-morandi-sand text-morandi-blueDark">
+                                        ${pat}
+                                    </span>
+                                `).join('')}
+                            </div>
+
+                            <!-- 文法小提醒 -->
+                            <div class="p-3 rounded-2xl bg-morandi-sageLight/60 border border-morandi-sage/30 text-xs text-morandi-text leading-relaxed">
+                                <span class="font-bold text-morandi-sageDark">💡 文法重點：</span>${item.tip}
+                            </div>
+
+                            <!-- 實用例句列表 -->
+                            <div class="space-y-2">
+                                ${item.examples.map(ex => `
+                                    <div class="p-3.5 rounded-2xl bg-white border border-morandi-sand flex items-center justify-between gap-3">
+                                        <div>
+                                            <div class="text-sm sm:text-base font-jp font-medium text-morandi-text leading-relaxed">${ex.ruby}</div>
+                                            <div class="text-xs text-morandi-muted mt-0.5">${ex.meaning}</div>
+                                        </div>
+                                        <button onclick="speakJapanese('${ex.plain}', this)"
+                                            class="shrink-0 w-9 h-9 rounded-xl bg-morandi-blueLight text-morandi-blueDark hover:bg-morandi-blue hover:text-white flex items-center justify-center transition" title="朗讀例句">
+                                            🔊
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 7. 模式二：互動翻卡記憶訓練
+        // ==========================================
+        function rebuildFlashcardDeck() {
+            const scoped = getScopedLessons();
+            let cards = [];
+
+            scoped.forEach(lessonItem => {
+                if (state.fcUnmasteredOnly && !state.reviewLessons.has(lessonItem.lesson)) {
+                    return;
+                }
+                lessonItem.examples.forEach((ex, idx) => {
+                    cards.push({
+                        lesson: lessonItem.lesson,
+                        bookName: lessonItem.bookName,
+                        title: lessonItem.title,
+                        pattern: lessonItem.patterns[0] || '',
+                        tip: lessonItem.tip,
+                        ruby: ex.ruby,
+                        plain: ex.plain,
+                        meaning: ex.meaning
+                    });
+                });
+            });
+
+            state.fcDeck = cards;
+            state.fcIndex = 0;
+            state.fcFlipped = false;
+
+            const reviewInScope = scoped.filter(l => state.reviewLessons.has(l.lesson)).length;
+            document.getElementById('fc-review-count').textContent = reviewInScope;
+
+            renderFlashcardStage();
+        }
+
+        function toggleUnmasteredOnly() {
+            state.fcUnmasteredOnly = !state.fcUnmasteredOnly;
+            const btn = document.getElementById('fc-unmastered-btn');
+            if (state.fcUnmasteredOnly) {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-medium bg-morandi-mauve text-white transition';
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-medium bg-morandi-bg border border-morandi-sand text-morandi-text hover:bg-morandi-surface transition';
+            }
+            rebuildFlashcardDeck();
+        }
+
+        function shuffleFlashcards() {
+            if (state.fcDeck.length <= 1) return;
+            state.fcDeck = state.fcDeck.sort(() => Math.random() - 0.5);
+            state.fcIndex = 0;
+            state.fcFlipped = false;
+            renderFlashcardStage();
+            showToast('已將本範圍翻卡隨機洗牌', '🔀');
+        }
+
+        function flipCurrentFlashcard() {
+            if (state.fcDeck.length === 0) return;
+            state.fcFlipped = !state.fcFlipped;
+            const inner = document.getElementById('active-fc-inner');
+            if (inner) inner.classList.toggle('rotate-y-180');
+        }
+
+        function nextFlashcard() {
+            if (state.fcDeck.length === 0) return;
+            state.fcIndex = (state.fcIndex + 1) % state.fcDeck.length;
+            state.fcFlipped = false;
+            renderFlashcardStage();
+        }
+
+        function prevFlashcard() {
+            if (state.fcDeck.length === 0) return;
+            state.fcIndex = (state.fcIndex - 1 + state.fcDeck.length) % state.fcDeck.length;
+            state.fcFlipped = false;
+            renderFlashcardStage();
+        }
+
+        function toggleCurrentCardMastery() {
+            if (state.fcDeck.length === 0) return;
+            const currentLesson = state.fcDeck[state.fcIndex].lesson;
+            if (state.reviewLessons.has(currentLesson)) {
+                state.reviewLessons.delete(currentLesson);
+                showToast(`已將第 ${currentLesson} 課標記為熟練`, '✅');
+            } else {
+                state.reviewLessons.add(currentLesson);
+                showToast(`已將第 ${currentLesson} 課加入需再複習`, '📌');
+            }
+            const scoped = getScopedLessons();
+            const reviewInScope = scoped.filter(l => state.reviewLessons.has(l.lesson)).length;
+            document.getElementById('fc-review-count').textContent = reviewInScope;
+            renderFlashcardStage();
+        }
+
+        function renderFlashcardStage() {
+            const stage = document.getElementById('fc-stage');
+            const controls = document.getElementById('fc-controls');
+            const counterText = document.getElementById('fc-counter-text');
+
+            if (state.fcDeck.length === 0) {
+                counterText.textContent = '卡片 0 / 0';
+                controls.classList.add('hidden');
+                stage.innerHTML = `
+                    <div class="bg-white rounded-3xl p-10 text-center border border-morandi-sand">
+                        <div class="text-3xl mb-2">🌟</div>
+                        <p class="text-sm font-medium text-morandi-text">目前範圍內沒有標記為「需再複習」的卡片！</p>
+                        <button onclick="toggleUnmasteredOnly()" class="mt-3 px-4 py-2 rounded-xl text-xs bg-morandi-blue text-white">顯示本範圍全部卡片</button>
+                    </div>
+                `;
+                return;
+            }
+
+            controls.classList.remove('hidden');
+            const card = state.fcDeck[state.fcIndex];
+            const isReview = state.reviewLessons.has(card.lesson);
+            counterText.textContent = `卡片 ${state.fcIndex + 1} / ${state.fcDeck.length}`;
+
+            const masterBtn = document.getElementById('fc-master-toggle-btn');
+            if (isReview) {
+                masterBtn.textContent = '✓ 標記為已熟練';
+                masterBtn.className = 'w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-morandi-sageLight text-morandi-sageDark hover:opacity-90 transition';
+            } else {
+                masterBtn.textContent = '📌 標記為需再複習';
+                masterBtn.className = 'w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-morandi-mauveLight text-morandi-mauve hover:opacity-90 transition';
+            }
+
+            stage.innerHTML = `
+                <div class="perspective-1000 h-80 sm:h-88 cursor-pointer select-none" onclick="flipCurrentFlashcard()">
+                    <div id="active-fc-inner" class="relative w-full h-full transform-style-3d ${state.fcFlipped ? 'rotate-y-180' : ''}">
+                        
+                        <!-- 卡片正面：日文例句與朗讀 -->
+                        <div class="absolute inset-0 backface-hidden bg-white rounded-3xl p-6 sm:p-8 border border-morandi-sand shadow-xs flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-morandi-blueLight text-morandi-blueDark">
+                                    第 ${card.lesson} 課 ・ ${card.bookName}
+                                </span>
+                                <span class="text-xs font-medium px-2.5 py-1 rounded-lg ${isReview ? 'bg-morandi-clayLight text-morandi-clay' : 'bg-morandi-sageLight text-morandi-sageDark'}">
+                                    ${isReview ? '📌 需再複習' : '✓ 已熟練'}
+                                </span>
+                            </div>
+
+                            <div class="my-auto text-center px-2">
+                                <div class="text-xl sm:text-2xl md:text-3xl font-jp font-bold text-morandi-text leading-relaxed">
+                                    ${card.ruby}
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-3 border-t border-morandi-sand/60">
+                                <span class="text-xs text-morandi-muted">點擊卡片查看中文翻譯與文法解析</span>
+                                <button onclick="event.stopPropagation(); speakJapanese('${card.plain}', this)"
+                                    class="px-3.5 py-2 rounded-xl bg-morandi-blue text-white text-xs font-medium hover:bg-morandi-blueDark flex items-center gap-1.5 transition">
+                                    <span>🔊 聽發音</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 卡片背面：中文翻譯、核心句型與文法解析 -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-morandi-bg rounded-3xl p-6 sm:p-8 border-2 border-morandi-blue shadow-sm flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-morandi-blueDark">第 ${card.lesson} 課｜${card.title}</span>
+                                <button onclick="event.stopPropagation(); speakJapanese('${card.plain}', this)"
+                                    class="px-3 py-1.5 rounded-xl bg-white border border-morandi-sand text-morandi-blueDark text-xs font-medium hover:bg-morandi-blue hover:text-white transition">
+                                    🔊 再聽一次
+                                </button>
+                            </div>
+
+                            <div class="my-auto space-y-3">
+                                <div class="p-4 rounded-2xl bg-white border border-morandi-sand">
+                                    <div class="text-xs text-morandi-muted mb-1">中文意思</div>
+                                    <div class="text-base sm:text-lg font-bold text-morandi-text">${card.meaning}</div>
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-morandi-sageLight/60 border border-morandi-sage/30 text-xs text-morandi-text leading-relaxed">
+                                    <div class="font-bold text-morandi-sageDark mb-0.5">核心句型：${card.pattern}</div>
+                                    <div>💡 ${card.tip}</div>
+                                </div>
+                            </div>
+
+                            <div class="text-center text-xs text-morandi-muted">
+                                點擊卡片翻回日文正面
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // 支援空白鍵快速翻卡
+        document.addEventListener('keydown', (e) => {
+            if (state.currentTab === 'flashcards' && e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                flipCurrentFlashcard();
+            }
+        });
+
+        // ==========================================
+        // 8. 模式三：客製化範圍隨堂測驗
+        // ==========================================
+        function changeQuizLength(len) {
+            state.quizLength = len;
+            [5, 10, 15].forEach(n => {
+                const btn = document.getElementById(`qlen-${n}`);
+                if (n === len) {
+                    btn.className = 'qlen-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-morandi-blueDark shadow-2xs';
+                } else {
+                    btn.className = 'qlen-btn px-2.5 py-1 rounded-lg text-xs font-medium text-morandi-muted hover:text-morandi-text';
+                }
+            });
+            startQuiz(false);
+        }
+
+        function startQuiz(retryWrongOnly = false) {
+            if (retryWrongOnly && state.quizWrongList.length > 0) {
+                state.quizQuestions = [...state.quizWrongList];
+            } else {
+                const scoped = getScopedLessons();
+                // 從選定範圍內取出題庫並隨機洗牌
+                let pool = scoped.map(item => ({
+                    lesson: item.lesson,
+                    category: `第 ${item.lesson} 課・${item.title}`,
+                    qRuby: item.quiz.qRuby,
+                    audio: item.quiz.audio,
+                    hint: item.quiz.hint,
+                    options: item.quiz.options,
+                    ans: item.quiz.ans,
+                    exp: item.quiz.exp
+                }));
+
+                pool = pool.sort(() => Math.random() - 0.5);
+                state.quizQuestions = pool.slice(0, Math.min(state.quizLength, pool.length));
+            }
+
+            state.quizIndex = 0;
+            state.quizScore = 0;
+            state.quizWrongList = [];
+            state.quizAnswered = false;
+
+            document.getElementById('quiz-active-box').classList.remove('hidden');
+            document.getElementById('quiz-summary-box').classList.add('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const total = state.quizQuestions.length;
+            const current = state.quizQuestions[state.quizIndex];
+            state.quizAnswered = false;
+
+            const pct = Math.round(((state.quizIndex + 1) / total) * 100);
+            document.getElementById('quiz-progress-text').textContent = `第 ${state.quizIndex + 1} / ${total} 題`;
+            document.getElementById('quiz-percent').textContent = `${pct}%`;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('q-category').textContent = current.category;
+            document.getElementById('q-question').innerHTML = current.qRuby;
+            document.getElementById('q-hint').textContent = `中文提示：${current.hint}`;
+
+            document.getElementById('q-explanation-box').classList.add('hidden');
+
+            const labels = ['A', 'B', 'C', 'D'];
+            document.getElementById('q-options').innerHTML = current.options.map((opt, idx) => `
+                <button onclick="submitQuizAnswer(${idx}, this)"
+                    class="quiz-opt-btn p-4 rounded-2xl border border-morandi-sand bg-white hover:border-morandi-blue hover:bg-morandi-blueLight/40 text-left transition-all flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-morandi-surface text-morandi-text font-bold text-xs flex items-center justify-center shrink-0">
+                        ${labels[idx]}
+                    </span>
+                    <span class="font-jp font-medium text-base text-morandi-text">${opt}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('q-next-btn').textContent = 
+                state.quizIndex === total - 1 ? '查看測驗成績單 🎉' : '下一題 →';
+        }
+
+        function speakQuizSentence() {
+            const current = state.quizQuestions[state.quizIndex];
+            speakJapanese(current.audio, document.getElementById('q-audio-btn'));
+        }
+
+        function submitQuizAnswer(selectedIdx, btnEl) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const current = state.quizQuestions[state.quizIndex];
+            const isCorrect = selectedIdx === current.ans;
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+
+            allBtns.forEach((b, idx) => {
+                b.disabled = true;
+                b.classList.remove('hover:border-morandi-blue', 'hover:bg-morandi-blueLight/40');
+                if (idx === current.ans) {
+                    b.classList.remove('bg-white', 'border-morandi-sand');
+                    b.classList.add('bg-morandi-sageLight', 'border-morandi-sage', 'text-morandi-sageDark');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    b.classList.remove('bg-white', 'border-morandi-sand');
+                    b.classList.add('bg-morandi-clayLight', 'border-morandi-clay', 'text-morandi-clay');
+                }
+            });
+
+            const expBox = document.getElementById('q-explanation-box');
+            const titleEl = document.getElementById('q-result-title');
+            const textEl = document.getElementById('q-explanation-text');
+
+            expBox.classList.remove('hidden', 'bg-morandi-sageLight/50', 'border-morandi-sage', 'bg-morandi-clayLight/50', 'border-morandi-clay');
+
+            if (isCorrect) {
+                state.quizScore++;
+                expBox.classList.add('bg-morandi-sageLight/50', 'border-morandi-sage');
+                titleEl.innerHTML = `<span class="text-morandi-sageDark">✅ 答對了！正確答案是「${current.options[current.ans]}」</span>`;
+            } else {
+                state.quizWrongList.push(current);
+                expBox.classList.add('bg-morandi-clayLight/50', 'border-morandi-clay');
+                titleEl.innerHTML = `<span class="text-morandi-clay">❌ 答錯了！正確答案是「${current.options[current.ans]}」</span>`;
+            }
+
+            textEl.textContent = current.exp;
+            speakJapanese(current.audio);
+        }
+
+        function nextQuizQuestion() {
+            if (state.quizIndex < state.quizQuestions.length - 1) {
+                state.quizIndex++;
+                renderQuizQuestion();
+            } else {
+                showQuizSummary();
+            }
+        }
+
+        function showQuizSummary() {
+            document.getElementById('quiz-active-box').classList.add('hidden');
+            const summaryBox = document.getElementById('quiz-summary-box');
+            summaryBox.classList.remove('hidden');
+
+            const total = state.quizQuestions.length;
+            const correct = state.quizScore;
+            const wrong = total - correct;
+            const scorePct = Math.round((correct / total) * 100);
+
+            document.getElementById('summary-score').textContent = `${scorePct}分`;
+            document.getElementById('summary-correct').textContent = `${correct} 題`;
+            document.getElementById('summary-wrong').textContent = `${wrong} 題`;
+
+            const commentEl = document.getElementById('summary-comment');
+            if (scorePct === 100) {
+                commentEl.textContent = '太厲害了！選定範圍內的題目全數答對！';
+            } else if (scorePct >= 70) {
+                commentEl.textContent = '表現很穩健！把答錯的題目重測一次就能完全掌握囉。';
+            } else {
+                commentEl.textContent = '不錯的練習！建議先到「文法與例句總覽」複習後再挑戰一次。';
+            }
+
+            const retryBtn = document.getElementById('retry-wrong-btn');
+            const wrongReviewList = document.getElementById('wrong-review-list');
+
+            if (wrong > 0) {
+                retryBtn.classList.remove('hidden');
+                document.getElementById('wrong-btn-count').textContent = wrong;
+                
+                wrongReviewList.innerHTML = `
+                    <h4 class="text-sm font-bold text-morandi-text mb-2">📌 本次待加強錯題回顧：</h4>
+                    ${state.quizWrongList.map(w => `
+                        <div class="p-4 rounded-2xl bg-morandi-bg border border-morandi-sand space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-morandi-mauve">${w.category}</span>
+                                <button onclick="speakJapanese('${w.audio}', this)" class="text-xs text-morandi-blueDark hover:underline">🔊 朗讀正解句</button>
+                            </div>
+                            <div class="font-jp font-medium text-sm text-morandi-text">${w.qRuby}</div>
+                            <div class="text-xs font-bold text-morandi-sageDark">正解：${w.options[w.ans]}</div>
+                            <div class="text-xs text-morandi-muted leading-relaxed">${w.exp}</div>
+                        </div>
+                    `).join('')}
+                `;
+            } else {
+                retryBtn.classList.add('hidden');
+                wrongReviewList.innerHTML = '';
+            }
+        }
+
+        // ==========================================
+        // 9. 啟動初始化
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initRangeDropdowns();
+            onScopeUpdated();
+        });
+    </script>
+</body>
+</html>
